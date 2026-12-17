@@ -254,25 +254,27 @@ function playWinFanfare(){
   [523,659,784,1046].forEach((f,idx)=>setTimeout(()=>beep(f,0.28,'triangle'),idx*140));
 }
 
+function getAmharicVoice(){
+  try{
+    const vs=speechSynthesis.getVoices()||[];
+    return vs.find(v=>/^am/i.test(v.lang)||/amharic|ethiopia/i.test(v.name))||null;
+  }catch(e){return null;}
+}
+
 function speakNumber(n){
   if(!soundOn)return;
   playCallTone();
   try{
     if(!('speechSynthesis' in window))return;
-    const vs=speechSynthesis.getVoices();
-    const amV=vs.find(v=>/^am/i.test(v.lang));
-    const enV=vs.find(v=>/^en/i.test(v.lang));
     speechSynthesis.cancel();
-    if(amV){
-      const u=new SpeechSynthesisUtterance(AM_LETTER[letterFor(n)]+' '+numAm(n));
-      u.lang=amV.lang;u.voice=amV;u.rate=0.92;
-      speechSynthesis.speak(u);
-    }else{
-      const u=new SpeechSynthesisUtterance(letterFor(n)+' '+n);
-      if(enV)u.voice=enV;
-      u.lang='en-US';u.rate=0.95;
-      speechSynthesis.speak(u);
-    }
+    const amText=AM_LETTER[letterFor(n)]+' '+numAm(n);
+    const u=new SpeechSynthesisUtterance(amText);
+    const amV=getAmharicVoice();
+    u.lang=amV?amV.lang:'am-ET';
+    if(amV)u.voice=amV;
+    u.rate=0.92;
+    u.pitch=1;
+    speechSynthesis.speak(u);
   }catch(e){}
 }
 
@@ -281,21 +283,14 @@ function speakWinners(winners,pat){
   playWinFanfare();
   try{
     if(!('speechSynthesis' in window))return;
-    const vs=speechSynthesis.getVoices();
-    const amV=vs.find(v=>/^am/i.test(v.lang));
-    const enV=vs.find(v=>/^en/i.test(v.lang));
     speechSynthesis.cancel();
+    const amV=getAmharicVoice();
     const labelAm=winners.map(w=>(w.holder?w.holder+' ':'')+'ካርቴላ '+idSpoken(w.id)).join(' እና ');
-    const labelEn=winners.map(w=>(w.holder?w.holder+' ':'')+'Card '+parseInt(w.id,10)).join(' and ');
-    if(amV){
-      const u1=new SpeechSynthesisUtterance('ቢንጎ! አሸናፊ '+labelAm+'፣ '+patName(pat,'am'));
-      u1.lang=amV.lang;u1.voice=amV;u1.rate=0.9;
-      speechSynthesis.speak(u1);
-    }
-    const u2=new SpeechSynthesisUtterance('Bingo! Winner '+labelEn+', '+patName(pat,'en'));
-    if(enV)u2.voice=enV;
-    u2.lang='en-US';u2.rate=0.95;
-    speechSynthesis.speak(u2);
+    const u1=new SpeechSynthesisUtterance('ቢንጎ! አሸናፊ '+labelAm+'፣ '+patName(pat,'am'));
+    u1.lang=amV?amV.lang:'am-ET';
+    if(amV)u1.voice=amV;
+    u1.rate=0.9;
+    speechSynthesis.speak(u1);
   }catch(e){}
 }
 
@@ -351,7 +346,7 @@ const STR={
   am:{
     logo:'እኔው ቢንጎ',
     roomSub:'የመጫወቻ ቁጥር መጥሪያ እና የካርቴላ መቆጣጠሪያ',
-    lobbyHint:'ሰዎች የሚጫወቱባቸውን ካርቴላዎች Tick ያድርጉና «Save (አስቀምጥ)» ይጫኑ፤ ከዚያ «ጨዋታ ጀምር» ይበሉ።',
+    lobbyHint:'ሰዎች የሚጫወቱባቸውን ካርቴላዎች Tick ያድርጉና «Save (አስቀምጥ)» ይጫኑ፤ ከዚያ «ጨዋታ ጀምር» ሲሉ በአማርኛ ድምፅ በራስ-ሰር መጥራት ይጀምራል።',
     playingHint:'ጨዋታ በመካሄድ ላይ ነው — የተመዘገቡ ካርቴላዎች ሲሞሉ በራስ-ሰር BINGO ያሳያል።',
     endedHint:'ጨዋታው ተጠናቋል! አዲስ ዙር ለመጀመር «አዲስ ጨዋታ» ይጫኑ።',
     start:'ጨዋታ ጀምር ▶',
@@ -526,6 +521,13 @@ function startRound(){
   called=[];
   lastNum=null;
   winners=[];
+  callNumber();
+  if(status==='playing'){
+    autoTimer=setInterval(()=>{
+      if(status!=='playing'){stopAuto();return;}
+      callNumber();
+    },3500);
+  }
   render();
 }
 
