@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ኢትዮ ጌም ሀብ · ETHIO GAME HUB</title>
+<title>እኔው ቢንጎ · ENEW BINGO</title>
 <meta name="claude:search" content="ETHIO GAME HUB is a dark, gold-and-blue gaming site with Amharic-first language support, Amharic voice announcements for Bingo, and playable Dice Battle, Spin Wheel, Trivia, Bingo and Memory Puzzle games.">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +126,7 @@ input[type=range]{padding:0}
 </nav>
 <div id="bgLayer" aria-hidden="true"></div>
 <main>
-  <section id="auth" class="view card"><h2 style="color:var(--gold)">እንኳን ወደ ኢትዮ ጌም ሀብ በደህና መጡ · Welcome</h2><p class="muted">ነፃ መለያ ይፍጠሩ እና 1,000 ነፃ ነጥብ ያግኙ።</p><input id="regName" placeholder="የማሳያ ስምዎን ያስገቡ" maxlength="16"><button class="btn gold" onclick="register()">ይመዝገቡ እና ይጫወቱ</button></section>
+  <section id="auth" class="view card"><h2 style="color:var(--gold)">እንኳን ወደ እኔው ቢንጎ በደህና መጡ · Welcome</h2><p class="muted">ነፃ መለያ ይፍጠሩ እና 1,000 ነፃ ነጥብ ያግኙ።</p><input id="regName" placeholder="የማሳያ ስምዎን ያስገቡ" maxlength="16"><button class="btn gold" onclick="register()">ይመዝገቡ እና ይጫወቱ</button></section>
   <section id="home" class="view hidden"></section>
   <section id="games" class="view hidden">
     <div class="grid" id="gameGrid"></div>
@@ -157,11 +157,11 @@ let CUR='auth';
 // ================= STRINGS =================
 const STR={
 am:{
- app:'ኢትዮ ጌም ሀብ',points:'ነጥብ',home:'መነሻ',games:'ጨዋታዎች',play:'በቀጥታ ተጫወት',friends:'ጓደኞች',board:'የመሪዎች ሰሌዳ',rewards:'ሽልማቶች',profile:'መገለጫ',settings:'ቅንብሮች',admin:'አስተዳዳሪ',logout:'ውጣ',
- welcomeTitle:'እንኳን ወደ ኢትዮ ጌም ሀብ በደህና መጡ',welcomeText:'ነፃ መለያ ይፍጠሩ እና 1,000 ነፃ ነጥብ ያግኙ። ነጥቦች ምናባዊ ናቸው፤ ወደ ገንዘብ መቀየርም ሆነ ማውጣት አይቻልም።',namePh:'የማሳያ ስምዎን ያስገቡ',signup:'ይመዝገቡ እና ይጫወቱ',nameShort:'ስሙ ቢያንስ 2 ፊደላት መሆን አለበት',
+ app:'እኔው ቢንጎ',points:'ነጥብ',home:'መነሻ',games:'ጨዋታዎች',play:'በቀጥታ ተጫወት',friends:'ጓደኞች',board:'የመሪዎች ሰሌዳ',rewards:'ሽልማቶች',profile:'መገለጫ',settings:'ቅንብሮች',admin:'አስተዳዳሪ',logout:'ውጣ',
+ welcomeTitle:'እንኳን ወደ እኔው ቢንጎ በደህና መጡ',welcomeText:'ነፃ መለያ ይፍጠሩ እና 1,000 ነፃ ነጥብ ያግኙ። ነጥቦች ምናባዊ ናቸው፤ ወደ ገንዘብ መቀየርም ሆነ ማውጣት አይቻልም።',namePh:'የማሳያ ስምዎን ያስገቡ',signup:'ይመዝገቡ እና ይጫወቱ',nameShort:'ስሙ ቢያንስ 2 ፊደላት መሆን አለበት',
  hello:'ሰላም',playerId:'የተጫዋች መለያ',youHave:'{0} ነጥብ አለዎት። ጨዋታዎችን በመጫወት ተጨማሪ ያግኙ።',playNow:'አሁን ይጫወቱ',
  dailyTitle:'የዕለት ሽልማት',dailyDone:'ዛሬ ገብተዋል፤ +100 ነጥብ ተሰጥቷል።',dailyToast:'የዕለት ሽልማት፡ +100 ነጥብ!',playedWon:'የተጫወቱ {0} · ያሸነፉ {1}',friendsOnline:'ጓደኞች መስመር ላይ',friendsCount:'{0} ጓደኞች አሁን መስመር ላይ ናቸው',
- dice:'የዳይስ ፍልሚያ',diceDesc:'ከቦቱ ጋር በ5 ዙር ይወዳደሩ',spin:'የመንኮራኩር ሽክርክሪት',spinDesc:'ለሽልማት 20 ነጥብ ያውጡ',trivia:'የእውቀት ፈተና',triviaDesc:'ስለ ኢትዮጵያ እውቀትዎን ይፈትሹ',bingo:'እነው ቢንጎ',bingoDesc:'የተጠሩ ቁጥሮችን ምልክት ያድርጉ',memory:'የእንቆቅልሽ ፍልሚያ',memoryDesc:'ጥንዶቹን በትንሹ እንቅስቃሴ ያዛምዱ',comingSoon:'ሉዶ · ዶሚኖ · ቼስና ቼከርስ — በሚቀጥለው እትም',
+ dice:'የዳይስ ፍልሚያ',diceDesc:'ከቦቱ ጋር በ5 ዙር ይወዳደሩ',spin:'የመንኮራኩር ሽክርክሪት',spinDesc:'ለሽልማት 20 ነጥብ ያውጡ',trivia:'የእውቀት ፈተና',triviaDesc:'ስለ ኢትዮጵያ እውቀትዎን ይፈትሹ',bingo:'እኔው ቢንጎ',bingoDesc:'የተጠሩ ቁጥሮችን ምልክት ያድርጉ',memory:'የእንቆቅልሽ ፍልሚያ',memoryDesc:'ጥንዶቹን በትንሹ እንቅስቃሴ ያዛምዱ',comingSoon:'ሉዶ · ዶሚኖ · ቼስና ቼከርስ — በሚቀጥለው እትም',
  diceTitle:'የዳይስ ፍልሚያ — 5 ዙር',roll:'ዳይስ ያንከባልሉ',again:'እንደገና ይጫወቱ',you:'እርስዎ',bot:'ቦት',round:'ዙር {0} ከ 5 — ዳይስ ያንከባልሉ',roundRes:'ዙር {0}፡ እርስዎ {1} ከ ቦት {2}',won:'አሸንፈዋል',lost:'ተሸንፈዋል',tied:'አቻ ወጥተዋል',plusPts:'+{0} ነጥብ',diceEnd:'ጨዋታው አልቋል — {0}',
  spinTitle:'የመንኮራኩር ሽክርክሪት',spinCost:'እያንዳንዱ ሽክርክሪት 20 ነጥብ ያስወጣል።',spinBtn:'ያሽከርክሩ (20 ነጥብ)',spinNeed:'ለማሽከርከር 20 ነጥብ ያስፈልጋል',spinWon:'{0} ነጥብ አሸንፈዋል!',spinNone:'በዚህ ጊዜ ሽልማት የለም',prizes:'ሽልማቶች',
  triviaTitle:'የእውቀት ፈተና — ጥያቄ {0}/{1}',score:'ውጤት {0}',correct:'ትክክል! +20',wrong:'ትክክል አይደለም',triviaDone:'ፈተናው ተጠናቀቀ',triviaResult:'ከ{1} {0} ትክክል መልሰዋል።',
@@ -171,7 +171,7 @@ am:{
  friendsTitle:'ጓደኞች',on:'መስመር ላይ',off:'ከመስመር ውጪ',inviteTitle:'ጓደኛ ይጋብዙ',shareId:'መለያዎን ያጋሩ፡',copyInvite:'የግብዣ ሊንክ ቅዳ',copied:'የግብዣ ሊንክ ተቀድቷል (ማሳያ)',
  boardTitle:'የመሪዎች ሰሌዳ',you:'(እርስዎ)',
  rewardsTitle:'ሽልማቶች',dailyLine:'የዕለት መግቢያ፡ +100 ነጥብ — {0}',claimedToday:'ዛሬ ተቀብለዋል ✓',claimNext:'በቀጣይ ጉብኝት ይሰጣል',earnText:'ነጥብ የሚያገኙት በመጫወት ነው፦ ዳይስ እስከ 50፣ የመንኮራኩር ሽልማቶች፣ ፈተና 20 ለእያንዳንዱ ትክክል መልስ፣ ቢንጎ 60፣ እንቆቅልሽ እስከ 80።',activity:'የእንቅስቃሴ ታሪክ',noActivity:'እስካሁን እንቅስቃሴ የለም',
- h_welcome:'እንኳን ደህና መጡ',h_daily:'የዕለት ሽልማት',h_dice:'የዳይስ ፍልሚያ',h_spinCost:'የሽክርክሪት ወጪ',h_spin:'የመንኮራኩር ሽልማት',h_trivia:'የእውቀት ፈተና',h_bingo:'እነው ቢንጎ',h_memory:'የእንቆቅልሽ ፍልሚያ',
+ h_welcome:'እንኳን ደህና መጡ',h_daily:'የዕለት ሽልማት',h_dice:'የዳይስ ፍልሚያ',h_spinCost:'የሽክርክሪት ወጪ',h_spin:'የመንኮራኩር ሽልማት',h_trivia:'የእውቀት ፈተና',h_bingo:'እኔው ቢንጎ',h_memory:'የእንቆቅልሽ ፍልሚያ',
  profileTitle:'መገለጫ',idLabel:'መለያ {0}',avatarOk:'አምሳያ ተዘምኗል',
  settingsTitle:'ቅንብሮች',displayName:'የማሳያ ስም',saveName:'ስም አስቀምጥ',nameSaved:'ስም ተቀምጧል',nameTooShort:'ስሙ አጭር ነው',
  langTitle:'ቋንቋ',langNote:'አማርኛ ነባሪ ቋንቋ ነው።',soundTitle:'ድምፅ',soundOn:'ድምፅ ክፈት',soundOff:'ድምፅ ዝጋ',speedLabel:'የድምፅ ፍጥነት',testVoice:'ድምፁን ሞክር',voiceMissing:'በዚህ መሣሪያ ላይ የአማርኛ ድምፅ አልተገኘም። በ Android ላይ የ Google Text-to-Speech አማርኛ ድምፅ ይጫኑ። ጽሑፉ ይታያል።',accountTitle:'መለያ',
@@ -180,8 +180,8 @@ am:{
  soundIcon:'🔊',muteIcon:'🔇'
 },
 en:{
- app:'ETHIO GAME HUB',points:'Points',home:'Home',games:'Games',play:'Play Online',friends:'Friends',board:'Leaderboard',rewards:'Rewards',profile:'Profile',settings:'Settings',admin:'Admin',logout:'Log out',
- welcomeTitle:'Welcome to ETHIO GAME HUB',welcomeText:'Create a free account to receive 1,000 free points. Points are virtual and cannot be withdrawn or exchanged for cash.',namePh:'Choose a display name',signup:'Sign up & start playing',nameShort:'Name must be at least 2 letters',
+ app:'ENEW BINGO',points:'Points',home:'Home',games:'Games',play:'Play Online',friends:'Friends',board:'Leaderboard',rewards:'Rewards',profile:'Profile',settings:'Settings',admin:'Admin',logout:'Log out',
+ welcomeTitle:'Welcome to ENEW BINGO',welcomeText:'Create a free account to receive 1,000 free points. Points are virtual and cannot be withdrawn or exchanged for cash.',namePh:'Choose a display name',signup:'Sign up & start playing',nameShort:'Name must be at least 2 letters',
  hello:'Hello',playerId:'Player ID',youHave:'You have {0} points. Play games to earn more.',playNow:'Play now',
  dailyTitle:'Daily reward',dailyDone:'Logged in today: +100 points received.',dailyToast:'Daily reward: +100 points!',playedWon:'Played {0} · Won {1}',friendsOnline:'Friends online',friendsCount:'{0} friends are online now',
  dice:'Dice Battle',diceDesc:'Best of 5 rolls against the bot.',spin:'Spin Wheel',spinDesc:'Spend 20 points to spin for prizes.',trivia:'Trivia Challenge',triviaDesc:'Test your knowledge of Ethiopia.',bingo:'Enew Bingo',bingoDesc:'Mark called numbers and get a line.',memory:'Puzzle Battle',memoryDesc:'Match the pairs in fewest moves.',comingSoon:'Ludo · Domino · Chess & Checkers — next release',
@@ -411,7 +411,7 @@ const BLINES=[
 const NUMS=Array.from({length:75},(_,k)=>k+1);
 const BOT_NAMES={am:['ትግስት','ዳዊት','ሃና','ካሌብ','ሜሮን'],en:['Tigist','Dawit','Hana','Kaleb','Meron']};
 const BSTR={
-am:{title:'እነው ቢንጎ',room:'የ100 ካርድ ክፍል',gallery:'የካርድ ጋለሪ (100)',galleryHint:'ካርድ ለማየት ይጫኑ። በመጠበቂያ ክፍሉ «ይህን ካርድ ምረጥ» በመጫን ክፍት ካርድ ይያዙ።',newCards:'አዲስ 100 ካርዶች አመንጭ',genDone:'አዲስ 100 ካርዶች ተፈጥረዋል',players:'ተጫዋቾች',you:'(እርስዎ)',start:'ጨዋታ ጀምር',erase:'ካርድ አጥፋ',auto:'በራስ-ሰር ጥሪ',stop:'አቁም',callBtn:'ቁጥር ጥሩ',bingoBtn:'BINGO!',clearMarks:'ምልክቶች አጽዳ',newGame:'አዲስ ጨዋታ',select:'ይህን ካርድ ምረጥ',selected:'የመረጡት ካርድ ✓',available:'ክፍት',takenBy:'በ{0} ተይዟል',mine:'የእኔ ካርድ',taken:'ይህ ካርድ ቀድሞ ተይዟል',cardLabel:'ካርድ {0}',cardView:'ካርድ {0}',yourCard:'የእርስዎ ካርድ',noCard:'ካርድ የለም',lobby:'ካርድ ይምረጡ፤ ከዚያ ጨዋታ ጀምር',playing:'ጨዋታ በመካሄድ ላይ',ended:'ጨዋታ አልቋል',winner:'አሸናፊ',winVoice:'ቢንጎ! አሸናፊ {0}፣ ካርድ ቁጥር {1}፣ ንድፍ {2}',noBingo:'ገና ሙሉ መስመር የለም',pickFirst:'መጀመሪያ ካርድ ይምረጡ',notPlaying:'ጨዋታው አልጀመረም',locked:'በጨዋታ ወቅት ካርድ መቀየር ወይም ማጥፋት አይቻልም',released:'ካርዱ ተለቋል',noCardToErase:'የሚያጠፉት ካርድ የለም',marksCleared:'ምልክቶቹ ተጸድተዋል',notCalledYet:'ይህ ቁጥር ገና አልተጠራም',calls:'የተጠሩ {0}/75',lastCall:'የመጨረሻው ቁጥር፡ {0}',boardTitle:'የተጠሩ ቁጥሮች (1–75)',callOrder:'የጥሪ ቅደም ተከተል',noneYet:'ገና አልተጠራም',patternTitle:'የአሸናፊ ንድፍ',pickPattern:'ንድፍ ይምረጡ (አስተናጋጅ)',chooseCardBtn:'ካርቴላ ምረጥ ({0})',choosePatternBtn:'የአሸናፊ ንድፍ ({0})',closeList:'ዝጋ ✕',cardListTitle:'ካርቴላ ይምረጡ (001–100)',patternListTitle:'የአሸናፊ ንድፍ ይምረጡ',previewBtn:'እይ',selectShort:'ምረጥ',patternLocked:'ንድፉ በጨዋታ ወቅት መቀየር አይቻልም',patternSet:'ንድፍ ተመርጧል፦ {0}',patternIncomplete:'ለ{0} ንድፍ ገና ሙሉ አይደለም',simNote:'ሌሎች ተጫዋቾች በዚህ መሣሪያ ላይ ተመስለዋል (ማሳያ)።',allCalled:'ሁሉም ቁጥሮች ተጠርተዋል',claimOk:'ትክክለኛ BINGO!',winPts:'+60 ነጥብ'},
+am:{title:'እኔው ቢንጎ',room:'የ100 ካርድ ክፍል',gallery:'የካርድ ጋለሪ (100)',galleryHint:'ካርድ ለማየት ይጫኑ። በመጠበቂያ ክፍሉ «ይህን ካርድ ምረጥ» በመጫን ክፍት ካርድ ይያዙ።',newCards:'አዲስ 100 ካርዶች አመንጭ',genDone:'አዲስ 100 ካርዶች ተፈጥረዋል',players:'ተጫዋቾች',you:'(እርስዎ)',start:'ጨዋታ ጀምር',erase:'ካርድ አጥፋ',auto:'በራስ-ሰር ጥሪ',stop:'አቁም',callBtn:'ቁጥር ጥሩ',bingoBtn:'BINGO!',clearMarks:'ምልክቶች አጽዳ',newGame:'አዲስ ጨዋታ',select:'ይህን ካርድ ምረጥ',selected:'የመረጡት ካርድ ✓',available:'ክፍት',takenBy:'በ{0} ተይዟል',mine:'የእኔ ካርድ',taken:'ይህ ካርድ ቀድሞ ተይዟል',cardLabel:'ካርድ {0}',cardView:'ካርድ {0}',yourCard:'የእርስዎ ካርድ',noCard:'ካርድ የለም',lobby:'ካርድ ይምረጡ፤ ከዚያ ጨዋታ ጀምር',playing:'ጨዋታ በመካሄድ ላይ',ended:'ጨዋታ አልቋል',winner:'አሸናፊ',winVoice:'ቢንጎ! አሸናፊ {0}፣ ካርድ ቁጥር {1}፣ ንድፍ {2}',noBingo:'ገና ሙሉ መስመር የለም',pickFirst:'መጀመሪያ ካርድ ይምረጡ',notPlaying:'ጨዋታው አልጀመረም',locked:'በጨዋታ ወቅት ካርድ መቀየር ወይም ማጥፋት አይቻልም',released:'ካርዱ ተለቋል',noCardToErase:'የሚያጠፉት ካርድ የለም',marksCleared:'ምልክቶቹ ተጸድተዋል',notCalledYet:'ይህ ቁጥር ገና አልተጠራም',calls:'የተጠሩ {0}/75',lastCall:'የመጨረሻው ቁጥር፡ {0}',boardTitle:'የተጠሩ ቁጥሮች (1–75)',callOrder:'የጥሪ ቅደም ተከተል',noneYet:'ገና አልተጠራም',patternTitle:'የአሸናፊ ንድፍ',pickPattern:'ንድፍ ይምረጡ (አስተናጋጅ)',chooseCardBtn:'ካርቴላ ምረጥ ({0})',choosePatternBtn:'የአሸናፊ ንድፍ ({0})',closeList:'ዝጋ ✕',cardListTitle:'ካርቴላ ይምረጡ (001–100)',patternListTitle:'የአሸናፊ ንድፍ ይምረጡ',previewBtn:'እይ',selectShort:'ምረጥ',patternLocked:'ንድፉ በጨዋታ ወቅት መቀየር አይቻልም',patternSet:'ንድፍ ተመርጧል፦ {0}',patternIncomplete:'ለ{0} ንድፍ ገና ሙሉ አይደለም',simNote:'ሌሎች ተጫዋቾች በዚህ መሣሪያ ላይ ተመስለዋል (ማሳያ)።',allCalled:'ሁሉም ቁጥሮች ተጠርተዋል',claimOk:'ትክክለኛ BINGO!',winPts:'+60 ነጥብ'},
 en:{title:'Enew Bingo',room:'100-card room',gallery:'Card gallery (100 cards)',galleryHint:'Tap a card to preview it. In the lobby, press "Select this card" to claim an available card.',newCards:'Generate new 100 cards',genDone:'100 new cards generated',players:'Players',you:'(you)',start:'Start game',erase:'ERASE CARD',auto:'Auto-call',stop:'Stop',callBtn:'Call number',bingoBtn:'BINGO!',clearMarks:'CLEAR MARKS',newGame:'New game',select:'Select this card',selected:'Your selected card ✓',available:'Available',takenBy:'Taken by {0}',mine:'Your card',taken:'This card is already taken',cardLabel:'Card {0}',cardView:'Card {0}',yourCard:'Your card',noCard:'No card',lobby:'Choose a card, then start the game',playing:'Game in progress',ended:'Game over',winner:'Winner',winVoice:'Bingo! Winner {0}, card number {1}, pattern {2}',noBingo:'No complete line yet',pickFirst:'Choose a card first',notPlaying:'The game has not started',locked:'Cards are locked during the game',released:'Card released',noCardToErase:'You have no card to erase',marksCleared:'Marks cleared',notCalledYet:'That number has not been called yet',calls:'Called {0}/75',lastCall:'Last called: {0}',boardTitle:'Called numbers (1–75)',callOrder:'Call order',noneYet:'No numbers called yet',patternTitle:'Winning pattern',pickPattern:'Choose the pattern (host)',chooseCardBtn:'Choose Card ({0})',choosePatternBtn:'Winning Pattern ({0})',closeList:'Close ✕',cardListTitle:'Choose a Card (001–100)',patternListTitle:'Choose Winning Pattern',previewBtn:'Preview',selectShort:'Select',patternLocked:'The pattern is locked during the game',patternSet:'Pattern set: {0}',patternIncomplete:'Pattern not complete yet: {0}',simNote:'Other players are simulated on this device (demo).',allCalled:'All numbers have been called',claimOk:'Valid BINGO!',winPts:'+60 points'}
 };
 function btL(lang,k,...a){let s=(BSTR[lang]||BSTR.am)[k];if(s===undefined)s=BSTR.en[k]||k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v);});return s;}
