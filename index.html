@@ -321,40 +321,14 @@ function renderHome(){
 
 // ================= GAMES LIST =================
 const GAMES=[
-  {id:'dice',n:'dice',d:'diceDesc',fn:()=>startDice()},
-  {id:'spin',n:'spin',d:'spinDesc',fn:()=>startSpin()},
-  {id:'trivia',n:'trivia',d:'triviaDesc',fn:()=>startTrivia()},
   {id:'bingo',n:'bingo',d:'bingoDesc',fn:()=>startBingo()},
+  {id:'spin',n:'spin',d:'spinDesc',fn:()=>startSpin()},
   {id:'memory',n:'memory',d:'memoryDesc',fn:()=>startMemory()}
 ];
 function renderGames(){
-  elById('gameGrid').innerHTML=GAMES.map(g=>`<div class="card game" onclick="launch('${g.id}')"><h3>${t(g.n)}</h3><p class="muted">${t(g.d)}</p></div>`).join('')+
-  `<div class="card"><p class="muted">${t('comingSoon')}</p></div>`;
+  elById('gameGrid').innerHTML=GAMES.map(g=>`<div class="card game" onclick="launch('${g.id}')"><h3>${t(g.n)}</h3><p class="muted">${t(g.d)}</p></div>`).join('');
 }
 function launch(id){GAMES.find(g=>g.id===id).fn();elById('gameArea').scrollIntoView({behavior:'smooth'});}
-
-// ================= DICE =================
-let D;
-function startDice(){D={p:0,b:0,n:0};renderDice(t('round',1));}
-function renderDice(msg){
-  elById('gameArea').innerHTML=`<div class="card"><h3>${t('diceTitle')}</h3><p id="dr" class="muted">${msg}</p>
-  <p style="font-size:18px">${t('you')} <b id="ps">${D.p}</b> · ${t('bot')} <b id="bs">${D.b}</b></p>
-  <button class="btn gold" id="rollBtn" onclick="rollDice()">${D.n>=5?t('again'):t('roll')}</button></div>`;
-}
-function rollDice(){
-  if(D.n>=5){startDice();return;}
-  D.n++;
-  const r=()=>2+Math.floor(Math.random()*6)+Math.floor(Math.random()*6);
-  const a=r(),b=r();
-  if(a>b)D.p++;else if(b>a)D.b++;
-  if(D.n<5){renderDice(t('roundRes',D.n,a,b));elById('ps').textContent=D.p;elById('bs').textContent=D.b;return;}
-  const res=D.p>D.b?'won':D.p<D.b?'lost':'tied';
-  const pts=D.p>D.b?50:D.p===D.b?10:0;
-  const text=t(res)+(pts?' · '+t('plusPts',pts):'');
-  renderDice(t('diceEnd',text));
-  announce(t('diceEnd',text));
-  gameEnd('dice',pts);
-}
 
 // ================= SPIN =================
 function startSpin(){
@@ -378,26 +352,6 @@ function spin(){
     toast(msg);announce(msg);
     if(elById('spinBtn'))elById('spinBtn').disabled=false;
   },3100);
-}
-
-// ================= TRIVIA =================
-let T;
-function startTrivia(){T={i:0,score:0};showQ();}
-function showQ(){
-  const q=QS[T.i],L=S.lang;
-  elById('gameArea').innerHTML=`<div class="card"><h3>${t('triviaTitle',T.i+1,QS.length)}</h3><p style="font-size:18px">${q.q[L]}</p>
-  ${q.a[L].map((a,k)=>`<button class="btn opt" onclick="answer(${k})">${a}</button>`).join('')}
-  <p class="muted">${t('score',T.score)}</p></div>`;
-}
-function answer(k){
-  if(k===QS[T.i].c){T.score++;addPts(20,'trivia');toast(t('correct'));}else toast(t('wrong'));
-  T.i++;
-  if(T.i<QS.length)showQ();
-  else{
-    const msg=t('triviaResult',T.score,QS.length);
-    elById('gameArea').innerHTML=`<div class="card"><h3>${t('triviaDone')}</h3><p>${msg}</p><button class="btn gold" onclick="startTrivia()">${t('again')}</button></div>`;
-    gameEnd('trivia',0);announce(msg);
-  }
 }
 
 // ================= BINGO: 100-CARD ROOM =================
