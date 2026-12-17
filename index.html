@@ -162,6 +162,28 @@ input[type=range]{accent-color:var(--gold);width:95px;cursor:pointer}
 .chip.last{border-color:var(--gold);color:var(--gold);font-weight:700}
 
 /* Winner Banner */
+.check-box{
+  display:flex;gap:8px;align-items:stretch;
+  background:#0e1530;border:2px solid var(--blue);border-radius:14px;
+  padding:10px;margin:12px auto;max-width:420px
+}
+.check-box input{
+  flex:1;padding:10px 12px;border-radius:10px;border:1px solid var(--line);
+  background:#131b33;color:#fff;font-size:18px;font-weight:800;
+  text-align:center;font-family:inherit;outline:none;min-width:0
+}
+.check-box input:focus{border-color:var(--gold)}
+.check-res{
+  border-radius:16px;padding:16px;margin-bottom:14px;text-align:center
+}
+.check-res.good{
+  background:linear-gradient(135deg,#093318,#131b33);
+  border:2px solid #2ecc71;box-shadow:0 0 26px rgba(46,204,113,.35)
+}
+.check-res.bad{
+  background:linear-gradient(135deg,#330b14,#131b33);
+  border:2px solid var(--red);box-shadow:0 0 20px rgba(200,16,46,.3)
+}
 .win-banner{
   background:linear-gradient(135deg,#2a1f05,#131b33);
   border:2px solid var(--gold);border-radius:16px;padding:16px;
@@ -394,8 +416,17 @@ const STR={
   am:{
     logo:'እኔው ቢንጎ',
     lobbyHint:'ሰዎች የሚጫወቱባቸውን ካርቴላዎች Tick ያድርጉና «Save (አስቀምጥ)» ይጫኑ፤ ከዚያ «ጨዋታ ጀምር» ሲሉ በራስ-ሰር መጥራት ይጀምራል።',
-    playingHint:'ጨዋታ በመካሄድ ላይ ነው — ቁጥሮች በራስ-ሰር እየተጠሩ ነው።',
+    playingHint:'ጨዋታ በመካሄድ ላይ ነው — ተጫዋች «BINGO» ሲል ቁጥሩን ከታች አስገብተው «Good Bingo» ይጫኑ።',
     endedHint:'ጨዋታው ተጠናቋል! አዲስ ዙር ለመጀመር «አዲስ ጨዋታ» ይጫኑ።',
+    checkPh:'የካርቴላ ቁጥር (ለምሳሌ 45)',
+    goodBingoBtn:'Good Bingo ✓',
+    goodBingoTitle:'✅ GOOD BINGO! ትክክለኛ አሸናፊ ✅',
+    badBingoTitle:'❌ BINGO አይደለም (ገና አልሞላም)',
+    badBingoSub:'ይህ ካርቴላ የመረጡትን ንድፍ ({0}) ገና አላሟላም — ጨዋታው ይቀጥላል።',
+    notRegisteredWarn:'⚠️ ማሳሰቢያ፡ ካርቴላ #{0} መጀመሪያ Save ከተደረጉት ዝርዝር ውስጥ አልነበረም።',
+    enterValidCard:'እባክዎ ከ1 እስከ 100 ያለ የካርቴላ ቁጥር ያስገቡ',
+    continueBtn:'ጨዋታ ቀጥል ▶',
+    pausedHint:'ጨዋታው ቆሟል (Paused) — ካርቴላውን ያረጋግጡ ወይም «ጨዋታ ቀጥል» ይጫኑ።',
     start:'ጨዋታ ጀምር ▶',
     pickCartelas:'ካርቴላዎች ምረጥ ({0})',
     pickPattern:'የአሸናፊ ንድፍ ({0})',
@@ -433,8 +464,17 @@ const STR={
   en:{
     logo:'ENEW BINGO',
     lobbyHint:'Tick active cartelas, press "Save", then tap "Start Game" to begin automatic calling.',
-    playingHint:'Game in progress — calling numbers automatically.',
+    playingHint:'Game in progress — when a player calls BINGO, enter their cartela number and tap "Good Bingo".',
     endedHint:'Round finished! Tap "New Game" to play again with the same cartelas.',
+    checkPh:'Cartela # (e.g. 45)',
+    goodBingoBtn:'Good Bingo ✓',
+    goodBingoTitle:'✅ GOOD BINGO! VALID WINNER ✅',
+    badBingoTitle:'❌ NOT BINGO YET',
+    badBingoSub:'This cartela has not completed the pattern ({0}) yet — game continues.',
+    notRegisteredWarn:'⚠️ Note: Cartela #{0} was not in the saved active list.',
+    enterValidCard:'Please enter a valid cartela number (1–100)',
+    continueBtn:'Resume Game ▶',
+    pausedHint:'Game paused — check a cartela or tap "Resume Game".',
     start:'Start Game ▶',
     pickCartelas:'Select Cartelas ({0})',
     pickPattern:'Winning Pattern ({0})',
@@ -570,6 +610,8 @@ function startRound(){
   called=[];
   lastNum=null;
   winners=[];
+  checkResult=null;
+  checkInputVal='';
   callNumber();
   if(status==='playing'){
     autoTimer=setInterval(()=>{
@@ -599,6 +641,9 @@ function checkAllWinners(){
   return winList;
 }
 
+let checkResult=null; // {valid: bool, id: string, holder: string, card: obj, marks: Set, isRegistered: bool}
+let checkInputVal='';
+
 function callNumber(){
   if(status!=='playing')return;
   if(!pool.length){stopAuto();toast(t('allCalled'));return;}
@@ -606,19 +651,40 @@ function callNumber(){
   const n=pool.pop();
   called.push(n);
   lastNum=n;
-  const w=checkAllWinners();
   const enSpoken=`${letterFor(n)}, ${n}`;
-  if(w.length){
-    stopAuto();
-    status='ended';
-    winners=w;
-    const winNames=w.map(x=>(x.holder?x.holder+' ':'')+'Card '+parseInt(x.id,10)).join(' and ');
-    playRecordedClip(callCode(n), enSpoken, ()=>{
-      playRecordedClip('bingo', `Bingo! Winner ${winNames}`);
-    });
-  }else{
-    playRecordedClip(callCode(n), enSpoken);
+  playRecordedClip(callCode(n), enSpoken);
+  render();
+}
+
+function verifyGoodBingo(){
+  const raw=parseInt(checkInputVal,10);
+  if(isNaN(raw)||raw<1||raw>100){
+    toast(t('enterValidCard'));
+    return;
   }
+  // Pause auto-calling while checking the player's claimed cartela
+  stopAuto();
+  const id=String(raw).padStart(3,'0');
+  const card=CARDS[raw-1];
+  const marks=computeMarks(card);
+  const valid=patternMet(marks,pattern);
+  const isRegistered=id in savedCartelas;
+  const holder=isRegistered?(savedCartelas[id]||''):'';
+
+  checkResult={valid,id,holder,card,marks,isRegistered};
+  if(valid){
+    status='ended';
+    winners=[{id,holder,card,marks}];
+    const who=holder?`${holder}, Card ${raw}`:`Card ${raw}`;
+    playRecordedClip('bingo', `Good Bingo! Winner ${who}`);
+  }else{
+    playRecordedClip('notbingo', `Not Bingo yet for Card ${raw}`);
+  }
+  render();
+}
+
+function dismissCheck(){
+  checkResult=null;
   render();
 }
 
@@ -644,6 +710,8 @@ function newGame(){
   called=[];
   lastNum=null;
   winners=[];
+  checkResult=null;
+  checkInputVal='';
   render();
 }
 
@@ -691,7 +759,7 @@ function render(){
   }else if(status==='playing'){
     controls=`
       <button class="btn gold" onclick="callNumber()">${t('callBtn')}</button>
-      <button class="btn ${autoTimer?'red':''}" onclick="toggleAuto()">${autoTimer?t('stopBtn'):t('autoBtn')}</button>
+      <button class="btn ${autoTimer?'red':'green'}" onclick="toggleAuto()">${autoTimer?t('stopBtn'):t('continueBtn')}</button>
     `;
   }else{
     controls=`<button class="btn gold" onclick="newGame()">${t('newGame')}</button>`;
@@ -770,10 +838,36 @@ function render(){
   }
 
   const winIds=new Set(winners.map(w=>w.id));
-  const winnerBanner=status==='ended'&&winners.length?`<div class="win-banner">
-    <h2>${t('bingoTitle')}</h2>
-    <div class="muted" style="color:#fff">${patName(pattern)}</div>
-    ${winners.map(winnerCardHtml).join('')}
+  let checkBanner='';
+  if(checkResult){
+    const r=checkResult;
+    const regWarn=!r.isRegistered?`<div style="color:#ffd54f;font-size:12.5px;margin:4px 0">${t('notRegisteredWarn',r.id)}</div>`:'';
+    if(r.valid){
+      checkBanner=`<div class="check-res good">
+        <h2 style="margin:0 0 6px;color:#2ecc71;font-size:21px">${t('goodBingoTitle')}</h2>
+        <div class="muted" style="color:#fff">${patName(pattern)}</div>
+        ${regWarn}
+        ${winnerCardHtml(r)}
+        <div style="margin-top:12px"><button class="btn gold" onclick="newGame()">${t('newGame')}</button></div>
+      </div>`;
+    }else{
+      checkBanner=`<div class="check-res bad">
+        <h2 style="margin:0 0 6px;color:#ff6b81;font-size:20px">${t('badBingoTitle')}</h2>
+        <div class="muted" style="color:#fff">${t('badBingoSub',patName(pattern))}</div>
+        ${regWarn}
+        ${winnerCardHtml(r)}
+        <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
+          <button class="btn green" onclick="dismissCheck();toggleAuto()">${t('continueBtn')}</button>
+          <button class="btn ghost" onclick="dismissCheck()">${t('closeBtn')}</button>
+        </div>
+      </div>`;
+    }
+  }
+
+  // Manual "Good Bingo" verification input box (visible once game starts)
+  const checkBoxHtml=(status==='playing'||status==='ended')?`<div class="check-box">
+    <input type="number" min="1" max="100" inputmode="numeric" placeholder="${t('checkPh')}" value="${checkInputVal}" oninput="checkInputVal=this.value" onkeydown="if(event.key==='Enter')verifyGoodBingo()">
+    <button class="btn green" onclick="verifyGoodBingo()">${t('goodBingoBtn')}</button>
   </div>`:'';
 
   const chipsHtml=activeIds.length
@@ -789,12 +883,14 @@ function render(){
     ?`<div class="chips">${called.slice().reverse().map((n,idx)=>`<span class="chip ${idx===0?'last':''}">${called.length-idx}. ${letterFor(n)}-${n}</span>`).join('')}</div>`
     :`<p class="muted" style="text-align:left;margin:0">${t('noneCalled')}</p>`;
 
+  const topMsg=(status==='playing'&&!autoTimer)?t('pausedHint'):statusMsg;
   document.getElementById('appMain').innerHTML=`
-    ${winnerBanner}
+    ${checkBanner}
     <div class="card">
-      <p class="muted">${statusMsg}</p>
+      <p class="muted">${topMsg}</p>
       ${callerBox}
       <div class="ctrl-bar">${controls}</div>
+      ${checkBoxHtml}
       ${audioBar}
       ${drawerHtml}
       <div class="center" style="margin-top:12px">
