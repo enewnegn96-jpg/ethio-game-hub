@@ -59,14 +59,28 @@ main{padding:10px 16px 36px;max-width:720px;margin:auto}
 .btn:disabled{opacity:.45;cursor:not-allowed}
 .ctrl-bar{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center}
 
+/* Audio Controls Bar */
+.audio-bar{
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;
+  background:#0e1530;border:1px solid var(--line);border-radius:12px;
+  padding:9px 12px;margin:10px auto;max-width:420px
+}
+.vol-wrap{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+input[type=range]{accent-color:var(--gold);width:95px;cursor:pointer}
+.audio-warn{
+  background:rgba(200,16,46,.16);border:1px solid var(--red);color:#ffb3be;
+  border-radius:10px;padding:9px 12px;font-size:12.5px;margin:10px auto 0;
+  max-width:460px;text-align:center;line-height:1.45
+}
+
 /* Last called big display */
 .caller-box{
   display:flex;align-items:center;justify-content:center;gap:14px;
   background:#0e1530;border:2px solid var(--gold);border-radius:14px;
-  padding:12px 16px;margin:12px auto;max-width:340px
+  padding:12px 16px;margin:12px auto;max-width:380px
 }
 .ball{
-  width:64px;height:64px;border-radius:50%;
+  width:66px;height:66px;border-radius:50%;
   background:radial-gradient(circle at 30% 30%,#ffd54f,var(--gold));
   color:#111;font-weight:800;font-size:22px;
   display:flex;align-items:center;justify-content:center;
@@ -74,6 +88,7 @@ main{padding:10px 16px 36px;max-width:720px;margin:auto}
 }
 .caller-info{text-align:left}
 .caller-info .big{font-size:18px;font-weight:800;color:#fff}
+.caller-info .am-sub{font-size:15px;font-weight:700;color:var(--gold)}
 .caller-info .sub{font-size:12px;color:var(--muted)}
 
 /* Collapsible Drawers */
@@ -176,7 +191,6 @@ main{padding:10px 16px 36px;max-width:720px;margin:auto}
   <div class="hdr-r">
     <button class="lb active" id="btnAm" onclick="setLang('am')">አማርኛ</button>
     <button class="lb" id="btnEn" onclick="setLang('en')">English</button>
-    <button class="lb" id="sndBtn" onclick="toggleSound()">🔊</button>
   </div>
 </header>
 
@@ -198,7 +212,7 @@ const BRANGES=[[1,15],[16,30],[31,45],[46,60],[61,75]];
 const NUMS=Array.from({length:75},(_,k)=>k+1);
 
 function buildAll100Cards(){
-  const rng=mulberry32(20260911); // Exact same seed as cartela.html
+  const rng=mulberry32(20260911);
   const seen=new Set(),cards=[];
   while(cards.length<100){
     const cols=BRANGES.map(([lo,hi])=>{
@@ -218,7 +232,9 @@ function buildAll100Cards(){
 }
 const CARDS=buildAll100Cards();
 
-// ================= AMHARIC + WEB AUDIO SOUND =================
+// ================= AMHARIC LABELS & PRE-RECORDED HUMAN AUDIO ENGINE =================
+// Zero robotic AI SpeechSynthesis! Plays pre-recorded human Ethiopian male Amharic files:
+//   audio/am/B1.mp3 ... audio/am/O75.mp3  and  audio/am/bingo.mp3
 const AM_U=['','አንድ','ሁለት','ሦስት','አራት','አምስት','ስድስት','ሰባት','ስምንት','ዘጠኝ'];
 const AM_TENS=['','አስር','ሃያ','ሰላሳ','አርባ','ሃምሳ','ስልሳ','ሰባ','ሰማንያ','ዘጠና'];
 const AM_LETTER={B:'ቢ',I:'አይ',N:'ኤን',G:'ጂ',O:'ኦ'};
@@ -229,77 +245,75 @@ function numAm(n){
   const r=n%10;
   return AM_TENS[Math.floor(n/10)]+(r?' '+AM_U[r]:'');
 }
-function idSpoken(id){const n=parseInt(id,10);return n===100?'መቶ':numAm(n);}
 function letterFor(n){return BLETTERS[BRANGES.findIndex(([lo,hi])=>n>=lo&&n<=hi)];}
+function callCode(n){return letterFor(n)+n;} // e.g. B1 .. O75
+function amSpokenLabel(n){return AM_LETTER[letterFor(n)]+' '+numAm(n);}
 
-let soundOn=true;
-let audioCtx=null;
-function beep(freq,dur,type){
-  if(!soundOn)return;
-  try{
-    if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended')audioCtx.resume();
-    const osc=audioCtx.createOscillator();
-    const gain=audioCtx.createGain();
-    osc.type=type||'sine';
-    osc.frequency.setValueAtTime(freq,audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.18,audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+dur);
-    osc.connect(gain);gain.connect(audioCtx.destination);
-    osc.start();osc.stop(audioCtx.currentTime+dur);
-  }catch(e){}
-}
-function playCallTone(){beep(660,0.12,'triangle');setTimeout(()=>beep(880,0.18,'triangle'),110);}
-function playWinFanfare(){
-  [523,659,784,1046].forEach((f,idx)=>setTimeout(()=>beep(f,0.28,'triangle'),idx*140));
+let isMuted=false;
+let volume=1.0;
+let activeAudio=null;
+let missingRecordingKey=null; // e.g. "B12" or "bingo" when file isn't uploaded yet
+
+function stopAudio(){
+  if(activeAudio){
+    try{activeAudio.pause();activeAudio.currentTime=0;}catch(e){}
+    activeAudio=null;
+  }
 }
 
-function getAmharicVoice(){
-  try{
-    const vs=speechSynthesis.getVoices()||[];
-    return vs.find(v=>/^am/i.test(v.lang)||/amharic|ethiopia/i.test(v.name))||null;
-  }catch(e){return null;}
+function playRecordedClip(fileKey, onFinished){
+  stopAudio();
+  const url=`audio/am/${fileKey}.mp3`;
+  const audio=new Audio(url);
+  audio.volume=isMuted?0:volume;
+  activeAudio=audio;
+
+  let settled=false;
+  const finish=(ok)=>{
+    if(settled)return;
+    settled=true;
+    if(ok){
+      if(missingRecordingKey){missingRecordingKey=null;render();}
+    }else{
+      missingRecordingKey=fileKey;
+      render();
+    }
+    if(typeof onFinished==='function')onFinished(ok);
+  };
+
+  audio.onended=()=>finish(true);
+  audio.onerror=()=>finish(false);
+
+  const p=audio.play();
+  if(p&&typeof p.catch==='function'){
+    p.catch(err=>{
+      // NotAllowedError happens only if autoplay blocked without user gesture; NotSupportedError / 404 means file missing
+      if(err&&err.name==='NotAllowedError'){
+        finish(true);
+      }else{
+        finish(false);
+      }
+    });
+  }
 }
 
-function speakNumber(n){
-  if(!soundOn)return;
-  playCallTone();
-  try{
-    if(!('speechSynthesis' in window))return;
-    speechSynthesis.cancel();
-    const amText=AM_LETTER[letterFor(n)]+' '+numAm(n);
-    const u=new SpeechSynthesisUtterance(amText);
-    const amV=getAmharicVoice();
-    u.lang=amV?amV.lang:'am-ET';
-    if(amV)u.voice=amV;
-    u.rate=0.92;
-    u.pitch=1;
-    speechSynthesis.speak(u);
-  }catch(e){}
+function replayLastAudio(){
+  if(!lastNum)return;
+  playRecordedClip(callCode(lastNum));
 }
 
-function speakWinners(winners,pat){
-  if(!soundOn)return;
-  playWinFanfare();
-  try{
-    if(!('speechSynthesis' in window))return;
-    speechSynthesis.cancel();
-    const amV=getAmharicVoice();
-    const labelAm=winners.map(w=>(w.holder?w.holder+' ':'')+'ካርቴላ '+idSpoken(w.id)).join(' እና ');
-    const u1=new SpeechSynthesisUtterance('ቢንጎ! አሸናፊ '+labelAm+'፣ '+patName(pat,'am'));
-    u1.lang=amV?amV.lang:'am-ET';
-    if(amV)u1.voice=amV;
-    u1.rate=0.9;
-    speechSynthesis.speak(u1);
-  }catch(e){}
+function toggleMute(){
+  isMuted=!isMuted;
+  if(activeAudio)activeAudio.volume=isMuted?0:volume;
+  render();
 }
 
-function toggleSound(){
-  soundOn=!soundOn;
-  document.getElementById('sndBtn').textContent=soundOn?'🔊':'🔇';
-  toast(soundOn?t('soundOn'):t('soundOff'));
-  if(!soundOn){try{speechSynthesis.cancel();}catch(e){}}
-  else playCallTone();
+function setVolume(val){
+  volume=Math.max(0,Math.min(1,parseFloat(val)));
+  if(volume>0&&isMuted)isMuted=false;
+  if(activeAudio)activeAudio.volume=isMuted?0:volume;
+  const lbl=document.getElementById('volPct');
+  if(lbl)lbl.textContent=Math.round(volume*100)+'%';
 }
 
 // ================= PATTERNS =================
@@ -345,16 +359,19 @@ let lang='am';
 const STR={
   am:{
     logo:'እኔው ቢንጎ',
-    roomSub:'የመጫወቻ ቁጥር መጥሪያ እና የካርቴላ መቆጣጠሪያ',
-    lobbyHint:'ሰዎች የሚጫወቱባቸውን ካርቴላዎች Tick ያድርጉና «Save (አስቀምጥ)» ይጫኑ፤ ከዚያ «ጨዋታ ጀምር» ሲሉ በአማርኛ ድምፅ በራስ-ሰር መጥራት ይጀምራል።',
-    playingHint:'ጨዋታ በመካሄድ ላይ ነው — የተመዘገቡ ካርቴላዎች ሲሞሉ በራስ-ሰር BINGO ያሳያል።',
+    lobbyHint:'ሰዎች የሚጫወቱባቸውን ካርቴላዎች Tick ያድርጉና «Save (አስቀምጥ)» ይጫኑ፤ ከዚያ «ጨዋታ ጀምር» ሲሉ በራስ-ሰር መጥራት ይጀምራል።',
+    playingHint:'ጨዋታ በመካሄድ ላይ ነው — ቁጥሮች በተቀዳ የአማርኛ ሰው ድምፅ (audio/am/B1.mp3–O75.mp3) ይጠራሉ።',
     endedHint:'ጨዋታው ተጠናቋል! አዲስ ዙር ለመጀመር «አዲስ ጨዋታ» ይጫኑ።',
     start:'ጨዋታ ጀምር ▶',
     pickCartelas:'ካርቴላዎች ምረጥ ({0})',
     pickPattern:'የአሸናፊ ንድፍ ({0})',
-    callBtn:'ቁጥር ጥራ 🔊',
+    callBtn:'ቀጣይ ቁጥር ጥራ',
     autoBtn:'በራስ-ሰር ጥራ',
     stopBtn:'አቁም ⏸',
+    replayBtn:'ድምፅ ድገም 🔁',
+    muteBtn:'ድምፅ ዝጋ 🔇',
+    unmuteBtn:'ድምፅ ክፈት 🔊',
+    volLabel:'ድምፅ',
     newGame:'አዲስ ጨዋታ 🔄',
     saveBtn:'Save (አስቀምጥ) ✓',
     closeBtn:'ዝጋ ✕',
@@ -376,22 +393,24 @@ const STR={
     bingoTitle:'🎉 BINGO! አሸናፊ ተገኝቷል 🎉',
     cardLabel:'ካርቴላ #{0}',
     allCalled:'ሁሉም 75 ቁጥሮች ተጠርተዋል',
-    soundOn:'ድምፅ በርቷል 🔊',
-    soundOff:'ድምፅ ጠፍቷል 🔇',
-    shareLink:'የካርቴላ መክፈቻ ሊንክ አጋራ (cartela.html)'
+    shareLink:'የካርቴላ መክፈቻ ሊንክ አጋራ (cartela.html)',
+    missingRec:'⚠️ የሰው ድምፅ ቅጂ (audio/am/{0}.mp3) ገና አልተጫነም። የሮቦት AI ድምፅ አልተጠቀምንም — እባክዎ የተቀዱትን የአማርኛ MP3 ፋይሎች (B1.mp3 እስከ O75.mp3) በ audio/am/ አቃፊ ውስጥ ያስገቡ።'
   },
   en:{
     logo:'ENEW BINGO',
-    roomSub:'Bingo Number Caller & Registered Cartela Tracker',
-    lobbyHint:'Tick the cartelas players took, press "Save", then tap "Start Game".',
-    playingHint:'Game in progress — registered cartelas automatically trigger BINGO when complete.',
+    lobbyHint:'Tick active cartelas, press "Save", then tap "Start Game" to begin automatic calling.',
+    playingHint:'Game in progress — calls play pre-recorded Ethiopian male Amharic audio (audio/am/B1.mp3–O75.mp3).',
     endedHint:'Round finished! Tap "New Game" to play again with the same cartelas.',
     start:'Start Game ▶',
     pickCartelas:'Select Cartelas ({0})',
     pickPattern:'Winning Pattern ({0})',
-    callBtn:'Call Number 🔊',
+    callBtn:'Next Number',
     autoBtn:'Auto-Call',
-    stopBtn:'Stop ⏸',
+    stopBtn:'Pause ⏸',
+    replayBtn:'Replay 🔁',
+    muteBtn:'Mute 🔇',
+    unmuteBtn:'Unmute 🔊',
+    volLabel:'Volume',
     newGame:'New Game 🔄',
     saveBtn:'Save ✓',
     closeBtn:'Close ✕',
@@ -413,9 +432,8 @@ const STR={
     bingoTitle:'🎉 BINGO! WINNER FOUND 🎉',
     cardLabel:'Cartela #{0}',
     allCalled:'All 75 numbers have been called',
-    soundOn:'Sound On 🔊',
-    soundOff:'Sound Off 🔇',
-    shareLink:'Share Player Cartela Link (cartela.html)'
+    shareLink:'Share Player Cartela Link (cartela.html)',
+    missingRec:'⚠️ Voice recordings are not yet available (missing audio/am/{0}.mp3). Robotic AI speech is disabled — please upload your human Amharic MP3 files (B1.mp3 to O75.mp3) into audio/am/.'
   }
 };
 function t(k,...a){
@@ -436,8 +454,7 @@ function setLang(l){
   render();
 }
 
-// ================= GAME STATE (PERSISTED IN LOCALSTORAGE) =================
-// savedCartelas: { "027": "አበበ", "055": "" }
+// ================= GAME STATE =================
 let savedCartelas={};
 let draftCartelas={};
 let pattern='h1';
@@ -446,7 +463,7 @@ let pool=[];
 let called=[];
 let lastNum=null;
 let winners=[];
-let openMenu=null; // 'cartelas' | 'pattern' | null
+let openMenu=null;
 let searchFilter='';
 let autoTimer=null;
 
@@ -491,10 +508,7 @@ function toggleDraftCard(id){
 function setDraftHolder(id,val){
   if(id in draftCartelas)draftCartelas[id]=val;
 }
-function clearDraft(){
-  draftCartelas={};
-  render();
-}
+function clearDraft(){draftCartelas={};render();}
 function saveCartelas(){
   savedCartelas=Object.assign({},draftCartelas);
   persistHost();
@@ -517,16 +531,18 @@ function startRound(){
   stopAuto();
   openMenu=null;
   status='playing';
+  // Build unique non-repeating pool of 1..75 for this game
   pool=shuffleArr(NUMS.slice());
   called=[];
   lastNum=null;
   winners=[];
+  missingRecordingKey=null;
   callNumber();
   if(status==='playing'){
     autoTimer=setInterval(()=>{
       if(status!=='playing'){stopAuto();return;}
       callNumber();
-    },3500);
+    },4000);
   }
   render();
 }
@@ -553,16 +569,20 @@ function checkAllWinners(){
 function callNumber(){
   if(status!=='playing')return;
   if(!pool.length){stopAuto();toast(t('allCalled'));return;}
+  // pop() guarantees each number 1..75 is drawn at most once per game
   const n=pool.pop();
   called.push(n);
   lastNum=n;
-  speakNumber(n);
   const w=checkAllWinners();
   if(w.length){
     stopAuto();
     status='ended';
     winners=w;
-    speakWinners(w,pattern);
+    playRecordedClip(callCode(n),()=>{
+      playRecordedClip('bingo');
+    });
+  }else{
+    playRecordedClip(callCode(n));
   }
   render();
 }
@@ -575,7 +595,7 @@ function toggleAuto(){
     autoTimer=setInterval(()=>{
       if(status!=='playing'){stopAuto();return;}
       callNumber();
-    },3500);
+    },4000);
   }
   render();
 }
@@ -583,6 +603,7 @@ function stopAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null;}}
 
 function newGame(){
   stopAuto();
+  stopAudio();
   status='lobby';
   pool=[];
   called=[];
@@ -625,7 +646,6 @@ function render(){
   const activeIds=Object.keys(savedCartelas).sort();
   const statusMsg=status==='lobby'?t('lobbyHint'):status==='playing'?t('playingHint'):t('endedHint');
 
-  // Controls
   let controls='';
   if(status==='lobby'){
     controls=`
@@ -642,15 +662,33 @@ function render(){
     controls=`<button class="btn gold" onclick="newGame()">${t('newGame')}</button>`;
   }
 
-  // Last called ball box
+  // Synchronized Call Ball + Amharic Pronunciation Display
   const ballText=lastNum?(letterFor(lastNum)+'-'+lastNum):'—';
+  const amDisplay=lastNum?amSpokenLabel(lastNum):'—';
   const callerBox=`<div class="caller-box">
     <div class="ball">${ballText}</div>
     <div class="caller-info">
       <div class="big">${t('lastLabel')}: ${ballText}</div>
+      <div class="am-sub">${amDisplay}</div>
       <div class="sub">${t('calledCount',called.length)} · ${patName(pattern)}</div>
     </div>
   </div>`;
+
+  // Replay, Volume & Mute Controls
+  const audioBar=`<div class="audio-bar">
+    <button class="btn ghost" style="padding:7px 12px;font-size:13px" onclick="replayLastAudio()" ${lastNum?'':'disabled'}>${t('replayBtn')}</button>
+    <button class="btn ghost" style="padding:7px 12px;font-size:13px" onclick="toggleMute()">${isMuted?t('unmuteBtn'):t('muteBtn')}</button>
+    <div class="vol-wrap">
+      <span>${t('volLabel')}</span>
+      <input type="range" min="0" max="1" step="0.05" value="${isMuted?0:volume}" oninput="setVolume(this.value)">
+      <span id="volPct">${Math.round((isMuted?0:volume)*100)}%</span>
+    </div>
+  </div>`;
+
+  // Clear banner if human voice MP3 recording file is missing (no robotic TTS fallback)
+  const missingBanner=missingRecordingKey
+    ?`<div class="audio-warn">${t('missingRec',missingRecordingKey)}</div>`
+    :'';
 
   // Drawer: Cartela Tick + Save
   let drawerHtml='';
@@ -699,7 +737,6 @@ function render(){
     </div>`;
   }
 
-  // Winner Banner
   const winIds=new Set(winners.map(w=>w.id));
   const winnerBanner=status==='ended'&&winners.length?`<div class="win-banner">
     <h2>${t('bingoTitle')}</h2>
@@ -707,7 +744,6 @@ function render(){
     ${winners.map(winnerCardHtml).join('')}
   </div>`:'';
 
-  // Registered Cartelas Card
   const chipsHtml=activeIds.length
     ?`<div class="active-chips">${activeIds.map(id=>{
         const h=savedCartelas[id];
@@ -715,7 +751,6 @@ function render(){
       }).join('')}</div>`
     :`<p class="muted" style="text-align:left;margin:0">${t('noneRegistered')}</p>`;
 
-  // 1-75 Number Board & Call Order
   const calledSet=new Set(called);
   const boardHtml=`<div class="nbgrid">${NUMS.map(n=>`<span class="nb ${calledSet.has(n)?'on':''} ${n===lastNum?'last':''}">${n}</span>`).join('')}</div>`;
   const orderHtml=called.length
@@ -728,6 +763,8 @@ function render(){
       <p class="muted">${statusMsg}</p>
       ${callerBox}
       <div class="ctrl-bar">${controls}</div>
+      ${audioBar}
+      ${missingBanner}
       ${drawerHtml}
       <div class="center" style="margin-top:12px">
         <button class="btn ghost" style="font-size:12px;padding:7px 12px" onclick="sharePlayerApp()">${t('shareLink')}</button>
@@ -748,7 +785,6 @@ function render(){
   `;
 }
 
-try{if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};}catch(e){}
 render();
 </script>
 </body>
