@@ -210,21 +210,54 @@ input[type=range]{accent-color:var(--gold);width:95px;cursor:pointer}
 }
 .gtab.active{background:var(--gold);color:#111;border-color:var(--gold)}
 
-/* Spin Wheel */
-.wheel-wrap{position:relative;width:240px;height:240px;margin:14px auto}
+.shuffle-anim{animation:shake .45s ease-in-out}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  20%{transform:translateX(-6px) rotate(-2deg)}
+  40%{transform:translateX(6px) rotate(2deg)}
+  60%{transform:translateX(-4px) rotate(-1deg)}
+  80%{transform:translateX(4px) rotate(1deg)}
+}
+
+/* Spin Wheel (12 Splits + Odd Multipliers + Birr Stake) */
+.wheel-wrap{position:relative;width:270px;height:270px;margin:12px auto}
 .wheel{
-  width:240px;height:240px;border-radius:50%;
+  width:270px;height:270px;border-radius:50%;
   border:6px solid var(--gold);
-  transition:transform 3.2s cubic-bezier(.15,.82,.2,1);
-  box-shadow:0 0 28px rgba(212,160,23,.32);
+  transition:transform 3.4s cubic-bezier(.14,.84,.2,1);
+  box-shadow:0 0 30px rgba(212,160,23,.35);
   position:relative;overflow:hidden
 }
 .wlabel{
-  position:absolute;left:50%;top:50%;width:90px;margin-left:-45px;margin-top:-12px;
-  text-align:center;font-weight:800;font-size:14px;color:#fff;
-  text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none
+  position:absolute;left:50%;top:50%;width:84px;margin-left:-42px;margin-top:-11px;
+  text-align:center;font-weight:800;font-size:13px;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.95);pointer-events:none
 }
-.ptr{text-align:center;color:var(--gold);font-size:24px;line-height:1;margin-bottom:-6px}
+.ptr{text-align:center;color:var(--gold);font-size:26px;line-height:1;margin-bottom:-6px}
+.stake-box{
+  background:#0e1530;border:1px solid var(--line);border-radius:14px;
+  padding:12px;margin:12px auto;max-width:420px
+}
+.stake-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.schip{
+  background:#1b2750;border:1px solid var(--line);color:#fff;
+  border-radius:9px;padding:7px 11px;font-size:13px;font-weight:700;
+  cursor:pointer;font-family:inherit
+}
+.schip.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.stake-input-row{display:flex;gap:8px;align-items:center;justify-content:center;margin-top:8px}
+.stake-input-row input{
+  width:130px;padding:8px 10px;border-radius:9px;border:1px solid var(--gold);
+  background:#131b33;color:#fff;font-size:16px;font-weight:800;text-align:center;font-family:inherit
+}
+.odds-strip{
+  display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin-top:8px
+}
+.ochip{
+  background:#131b33;border:1px solid #28386e;border-radius:6px;
+  padding:3px 7px;font-size:11.5px;color:var(--muted);font-weight:700
+}
+.ochip.hi{border-color:var(--gold);color:var(--gold)}
 
 /* Memory Puzzle */
 .mem-grid{
@@ -465,12 +498,14 @@ const STR={
     tabBingo:'🎱 እኔው ቢንጎ',
     tabSpin:'🎡 የመንኮራኩር ሽክርክሪት',
     tabMem:'🧩 የእንቆቅልሽ ፍልሚያ',
-    spinTitle:'የመንኮራኩር ሽክርክሪት (Spin Wheel)',
-    spinHint:'መንኮራኩሩን ያሽከርክሩና ሽልማትዎን ይሞክሩ!',
-    spinBtn:'አሽከርክር 🎡',
-    spinWon:'🎉 እንኳን ደስ አለዎት! {0} ነጥብ አሸንፈዋል!',
-    spinZero:'በዚህ ዙር ሽልማት የለም — እንደገና ይሞክሩ!',
-    spinPrizes:'ሽልማቶች',
+    spinTitle:'የመንኮራኩር ሽክርክሪት (12 ክፍል · Odd)',
+    spinHint:'የሚያሽከረክሩበትን የብር መጠን ከታች መርጠው (ወይም አስገብተው) ያሽከርክሩ!',
+    spinBtn:'በ {0} ብር አሽከርክር 🎡',
+    spinWon:'🎉 {0}x Odd ወጣ! {1} ብር አሸንፈዋል! ({2} ብር × {0})',
+    spinZero:'0x ወጣ — በዚህ ዙር አልተሳካም፣ እንደገና ይሞክሩ!',
+    spinPrizes:'12ቱ የOdd ክፍሎች',
+    stakeLabel:'የሚያሽከረክሩበት ብር መጠን (Birr):',
+    invalidStake:'እባክዎ ትክክለኛ የብር መጠን ያስገቡ (ከ1 ብር ጀምሮ)',
     memTitle:'የእንቆቅልሽ ፍልሚያ (Memory Puzzle)',
     memMoves:'እንቅስቃሴ፡ {0} · የተገኙ ጥንዶች፡ {1}/8',
     memSolved:'🎉 በ{0} እንቅስቃሴ ተፈትቷል! በጣም ጥሩ!',
@@ -488,6 +523,8 @@ const STR={
     continueBtn:'ጨዋታ ቀጥል ▶',
     pausedHint:'ጨዋታው ቆሟል (Paused) — ካርቴላውን ያረጋግጡ ወይም «ጨዋታ ቀጥል» ይጫኑ።',
     start:'ጨዋታ ጀምር ▶',
+    shuffleBtn:'በውዝ (Shuffle) 🔀',
+    shuffledToast:'🔀 ቁጥሮቹ (1–75) በሚገባ ተበውዘዋል! ({0} ዙር)',
     pickCartelas:'ካርቴላዎች ምረጥ ({0})',
     pickPattern:'የአሸናፊ ንድፍ ({0})',
     callBtn:'ቀጣይ ቁጥር ጥራ',
@@ -526,12 +563,14 @@ const STR={
     tabBingo:'🎱 Enew Bingo',
     tabSpin:'🎡 Spin Wheel',
     tabMem:'🧩 Puzzle Battle',
-    spinTitle:'Spin Wheel',
-    spinHint:'Spin the wheel and test your luck!',
-    spinBtn:'Spin Now 🎡',
-    spinWon:'🎉 Congratulations! You won {0} points!',
-    spinZero:'No prize this spin — try again!',
-    spinPrizes:'Prizes',
+    spinTitle:'Spin Wheel (12 Splits · Odd Multipliers)',
+    spinHint:'Choose or enter your Birr amount below, then spin the 12-split wheel!',
+    spinBtn:'Spin with {0} Birr 🎡',
+    spinWon:'🎉 Landed on {0}x! You won {1} Birr ({2} Birr × {0})!',
+    spinZero:'Landed on 0x — no win this spin, try again!',
+    spinPrizes:'12 Odd Multipliers',
+    stakeLabel:'Bet / Spin Amount (Birr):',
+    invalidStake:'Please enter a valid Birr amount (minimum 1 Birr)',
     memTitle:'Puzzle Battle (Memory)',
     memMoves:'Moves: {0} · Matched Pairs: {1}/8',
     memSolved:'🎉 Solved in {0} moves! Great job!',
@@ -549,6 +588,8 @@ const STR={
     continueBtn:'Resume Game ▶',
     pausedHint:'Game paused — check a cartela or tap "Resume Game".',
     start:'Start Game ▶',
+    shuffleBtn:'Shuffle (በውዝ) 🔀',
+    shuffledToast:'🔀 All 75 balls shuffled! (Mix #{0})',
     pickCartelas:'Select Cartelas ({0})',
     pickPattern:'Winning Pattern ({0})',
     callBtn:'Next Number',
@@ -609,39 +650,76 @@ function setLang(l){
   render();
 }
 
-// ================= SPIN WHEEL =================
-const SPIN_PRIZES=[0,10,20,50,100,5];
-const SPIN_COLORS=['#1e5aa8','#d4a017','#078930','#c8102e','#6b3fa0','#0f7c8c'];
+// ================= SPIN WHEEL (12 SPLITS · ODD MULTIPLIERS · BIRR STAKE) =================
+const SPIN_ODDS=[0, 1.5, 0, 2, 0.5, 3, 0, 1.5, 5, 0, 2.5, 10]; // 12 equal 30-degree slices
+const SPIN_COLORS=[
+  '#1e294b','#1e5aa8','#1e294b','#078930',
+  '#6b3fa0','#d4a017','#1e294b','#0f7c8c',
+  '#c8102e','#1e294b','#1e5aa8','#b8860b'
+];
+const STAKE_PRESETS=[10,20,50,100,200,500];
+let spinStake=20;
 let spinDeg=0;
 let spinning=false;
 let lastSpinMsg='';
+let lastSpinWin=false;
+
+function setSpinStake(val){
+  if(spinning)return;
+  const n=parseFloat(val);
+  if(!isNaN(n)&&n>=1){
+    spinStake=Math.round(n);
+    render();
+  }
+}
 
 function doSpin(){
   if(spinning)return;
+  if(!spinStake||spinStake<1){
+    toast(t('invalidStake'));
+    return;
+  }
   spinning=true;
   lastSpinMsg='';
-  const i=Math.floor(Math.random()*SPIN_PRIZES.length);
-  const center=i*60+30;
-  spinDeg+=360*5+((360-center)-(spinDeg%360)+360)%360;
+  lastSpinWin=false;
+  const sliceDeg=360/SPIN_ODDS.length; // 30 degrees per slice (12 slices)
+  const i=Math.floor(Math.random()*SPIN_ODDS.length);
+  const center=i*sliceDeg+(sliceDeg/2);
+  spinDeg+=360*6+((360-center)-(spinDeg%360)+360)%360;
   const w=document.getElementById('spinWheelEl');
   const b=document.getElementById('spinActBtn');
   if(b)b.disabled=true;
   if(w)w.style.transform='rotate('+spinDeg+'deg)';
   setTimeout(()=>{
     spinning=false;
-    const prize=SPIN_PRIZES[i];
-    lastSpinMsg=prize>0?t('spinWon',prize):t('spinZero');
+    const odd=SPIN_ODDS[i];
+    const payout=Math.round(spinStake*odd*100)/100;
+    if(odd>0){
+      lastSpinWin=true;
+      lastSpinMsg=t('spinWon',odd,payout,spinStake);
+    }else{
+      lastSpinWin=false;
+      lastSpinMsg=t('spinZero');
+    }
     toast(lastSpinMsg);
     render();
-  },3300);
+  },3500);
 }
 
 function renderSpin(){
-  const grad=SPIN_COLORS.map((c,i)=>`${c} ${i*60}deg ${(i+1)*60}deg`).join(',');
-  const labels=SPIN_PRIZES.map((p,i)=>{
-    const ang=i*60+30;
-    return `<div class="wlabel" style="transform:rotate(${ang}deg) translateY(-76px) rotate(-${ang}deg)">${p}</div>`;
+  const sliceDeg=360/SPIN_ODDS.length; // 30deg
+  const grad=SPIN_COLORS.map((c,i)=>`${c} ${i*sliceDeg}deg ${(i+1)*sliceDeg}deg`).join(',');
+  const labels=SPIN_ODDS.map((odd,i)=>{
+    const ang=i*sliceDeg+(sliceDeg/2);
+    return `<div class="wlabel" style="transform:rotate(${ang}deg) translateY(-92px) rotate(-${ang}deg)">${odd}x</div>`;
   }).join('');
+  const presetHtml=STAKE_PRESETS.map(amt=>
+    `<button class="schip ${spinStake===amt?'active':''}" onclick="setSpinStake(${amt})" ${spinning?'disabled':''}>${amt} ብር</button>`
+  ).join('');
+  const oddsHtml=SPIN_ODDS.map(odd=>
+    `<span class="ochip ${odd>=2?'hi':''}">${odd}x</span>`
+  ).join('');
+
   document.getElementById('appMain').innerHTML=`
     <div class="card center">
       <h3>${t('spinTitle')}</h3>
@@ -650,9 +728,20 @@ function renderSpin(){
       <div class="wheel-wrap">
         <div id="spinWheelEl" class="wheel" style="background:conic-gradient(${grad});transform:rotate(${spinDeg}deg)">${labels}</div>
       </div>
-      <p class="muted">${t('spinPrizes')}: <b>${SPIN_PRIZES.join(' · ')}</b></p>
-      ${lastSpinMsg?`<p style="color:var(--gold);font-weight:800;font-size:16px">${lastSpinMsg}</p>`:''}
-      <button class="btn gold" id="spinActBtn" onclick="doSpin()" ${spinning?'disabled':''}>${t('spinBtn')}</button>
+
+      ${lastSpinMsg?`<p style="color:${lastSpinWin?'#2ecc71':'#ff6b81'};font-weight:800;font-size:15.5px;margin:8px 0">${lastSpinMsg}</p>`:''}
+
+      <div class="stake-box">
+        <div style="font-size:13px;font-weight:700;color:var(--gold)">${t('stakeLabel')}</div>
+        <div class="stake-chips">${presetHtml}</div>
+        <div class="stake-input-row">
+          <input type="number" min="1" inputmode="numeric" value="${spinStake}" ${spinning?'disabled':''} onchange="setSpinStake(this.value)" oninput="spinStake=Math.max(1,parseInt(this.value,10)||1);const b=document.getElementById('spinActBtn');if(b)b.textContent=t('spinBtn',spinStake);">
+          <span style="font-weight:700;color:var(--muted)">ብር (Birr)</span>
+        </div>
+        <div class="odds-strip">${oddsHtml}</div>
+      </div>
+
+      <button class="btn gold" id="spinActBtn" onclick="doSpin()" ${spinning?'disabled':''}>${t('spinBtn',spinStake)}</button>
     </div>
   `;
 }
@@ -781,14 +870,35 @@ function setPattern(p){
   render();
 }
 
+let shuffleCount=0;
+let justShuffled=false;
+
+function shuffleBingo(){
+  if(status==='ended'){toast(t('locked'));return;}
+  shuffleCount++;
+  justShuffled=true;
+  if(status==='lobby'){
+    // Pre-shuffle a fresh pool for the upcoming game
+    pool=shuffleArr(NUMS.slice());
+  }else if(status==='playing'){
+    // Re-shuffle all remaining uncalled balls in the drum
+    const calledSet=new Set(called);
+    const remaining=NUMS.filter(n=>!calledSet.has(n));
+    pool=shuffleArr(remaining);
+  }
+  toast(t('shuffledToast',shuffleCount));
+  render();
+  setTimeout(()=>{justShuffled=false;},500);
+}
+
 function startRound(){
   const ids=Object.keys(savedCartelas);
   if(!ids.length){toast(t('needOne'));return;}
   stopAuto();
   openMenu=null;
   status='playing';
-  // Build unique non-repeating pool of 1..75 for this game
-  pool=shuffleArr(NUMS.slice());
+  // Build unique non-repeating pool of 1..75 for this game (re-shuffling cleanly)
+  pool=shuffleArr((pool&&pool.length===75)?pool.slice():NUMS.slice());
   called=[];
   lastNum=null;
   winners=[];
@@ -943,6 +1053,7 @@ function render(){
   if(status==='lobby'){
     controls=`
       <button class="btn gold" onclick="startRound()" ${activeIds.length?'':'disabled'}>${t('start')}</button>
+      <button class="btn ghost" onclick="shuffleBingo()">${t('shuffleBtn')}</button>
       <button class="btn ${openMenu==='cartelas'?'gold':''}" onclick="toggleMenu('cartelas')">${t('pickCartelas',activeIds.length)} ${openMenu==='cartelas'?'▲':'▼'}</button>
       <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',patName(pattern))} ${openMenu==='pattern'?'▲':'▼'}</button>
     `;
@@ -950,6 +1061,7 @@ function render(){
     controls=`
       <button class="btn gold" onclick="callNumber()">${t('callBtn')}</button>
       <button class="btn ${autoTimer?'red':'green'}" onclick="toggleAuto()">${autoTimer?t('stopBtn'):t('continueBtn')}</button>
+      <button class="btn ghost" onclick="shuffleBingo()">${t('shuffleBtn')}</button>
     `;
   }else{
     controls=`<button class="btn gold" onclick="newGame()">${t('newGame')}</button>`;
@@ -958,7 +1070,7 @@ function render(){
   // Synchronized Call Ball + Amharic Pronunciation Display
   const ballText=lastNum?(letterFor(lastNum)+'-'+lastNum):'—';
   const amDisplay=lastNum?amSpokenLabel(lastNum):'—';
-  const callerBox=`<div class="caller-box">
+  const callerBox=`<div class="caller-box ${justShuffled?'shuffle-anim':''}">
     <div class="ball">${ballText}</div>
     <div class="caller-info">
       <div class="big">${t('lastLabel')}: ${ballText}</div>
