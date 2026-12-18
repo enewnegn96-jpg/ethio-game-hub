@@ -452,42 +452,129 @@ function setVolume(val){
   if(lbl)lbl.textContent=Math.round(volume*100)+'%';
 }
 
-// ================= PATTERNS =================
-const PAT_KEYS=['h1','h2','h3','v1','v2','diag','corners','full'];
-const PAT_CELLS={
-  h1:[0,1,2,3,4],
-  h2:[0,1,2,3,4,10,11,12,13,14],
-  h3:[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14],
-  v1:[0,5,10,15,20],
-  v2:[0,5,10,15,20,1,6,11,16,21],
+// ================= ETHIOPIAN BINGO CLOSING RULES (ዝግ / DESIGN) =================
+// Allowed closing shapes (multi-select):
+//   'horiz'   -> ወደ ጎን (Horizontal rows - up to 5)
+//   'vert'    -> ቋሚ መስመር (Vertical columns - up to 5)
+//   'diag'    -> ዲያጎናል (Diagonal lines - up to 2)
+//   'corners' -> አራት ማዕዘናት (4 Corners - counts as 1 ዝግ)
+//   'full'    -> ሙሉ ዝግ (Full House - all 25 cells)
+const DESIGN_KEYS=['horiz','vert','diag','corners','full'];
+const DESIGN_CELLS={
+  horiz:[0,1,2,3,4],
+  vert:[0,5,10,15,20],
   diag:[0,6,12,18,24],
   corners:[0,4,20,24],
   full:Array.from({length:25},(_,i)=>i)
 };
-const PAT_NAMES={
-  am:{h1:'አንድ አግድም መስመር',h2:'ሁለት አግድም መስመሮች',h3:'ሦስት አግድም መስመሮች',v1:'አንድ ቀጥ ያለ መስመር',v2:'ሁለት ቀጥ ያሉ መስመሮች',diag:'ሰያፍ መስመር',corners:'አራት ማዕዘናት',full:'ሙሉ ቤት (ሁሉም ቁጥሮች)'},
-  en:{h1:'One horizontal line',h2:'Two horizontal lines',h3:'Three horizontal lines',v1:'One vertical line',v2:'Two vertical lines',diag:'Diagonal line',corners:'Four corners',full:'Full House (all numbers)'}
+const DESIGN_NAMES={
+  am:{
+    horiz:'ወደ ጎን (Horizontal)',
+    vert:'ቋሚ መስመር (Vertical)',
+    diag:'ዲያጎናል (Diagonal)',
+    corners:'አራት ማዕዘናት (4 Corners)',
+    full:'ሙሉ ዝግ (Full House)'
+  },
+  en:{
+    horiz:'Horizontal Line (ወደ ጎን)',
+    vert:'Vertical Line (ቋሚ መስመር)',
+    diag:'Diagonal Line (ዲያጎናል)',
+    corners:'Four Corners (አራት ማዕዘናት)',
+    full:'Full House (ሙሉ ዝግ)'
+  }
 };
-function patName(p,l){return PAT_NAMES[l||lang][p];}
-function patPreview(p){
-  return `<div class="pvgrid">${Array.from({length:25},(_,i)=>`<span class="pv ${PAT_CELLS[p].includes(i)?'on':''}"></span>`).join('')}</div>`;
+const ZIG_COUNTS=[1,2,3,4,'full']; // 1 ዝግ, 2 ዝግ, 3 ዝግ, 4 ዝግ, ሙሉ ዝግ
+
+function designName(k,l){return DESIGN_NAMES[l||lang][k]||k;}
+function designPreview(k){
+  return `<div class="pvgrid">${Array.from({length:25},(_,i)=>`<span class="pv ${DESIGN_CELLS[k].includes(i)?'on':''}"></span>`).join('')}</div>`;
 }
-function patternMet(marks,pat){
+
+// Default rule: 1 ዝግ with all 4 standard designs active (ወደ ጎን, ቋሚ, ዲያጎናል, 4 ማዕዘናት) so ANY of them can close!
+let zigTarget=1; // 1 | 2 | 3 | 4 | 'full'
+let enabledDesigns={horiz:true,vert:true,diag:true,corners:true,full:false};
+
+function zigSummaryLabel(l){
+  const curL=l||lang;
+  if(zigTarget==='full'||enabledDesigns.full){
+    return curL==='am'?'ሙሉ ዝግ (Full House)':'Full House (ሙሉ ዝግ)';
+  }
+  const activeNames=DESIGN_KEYS.filter(k=>k!=='full'&&enabledDesigns[k]).map(k=>designName(k,curL).split(' (')[0]);
+  const countTxt=curL==='am'?`${zigTarget} ዝግ`:`${zigTarget} Line${zigTarget>1?'s':''}`;
+  return activeNames.length?`${countTxt} (${activeNames.join(' · ')})`:countTxt;
+}
+
+function zigShortLabel(l){
+  const curL=l||lang;
+  if(zigTarget==='full'||enabledDesigns.full)return curL==='am'?'ሙሉ ዝግ':'Full House';
+  return curL==='am'?`${zigTarget} ዝግ`:`${zigTarget} Line${zigTarget>1?'s':''}`;
+}
+
+// Evaluates a cartela against the active Ethiopian Bingo rules and returns {met, completedCount, matchedLabels, winningCells}
+function evaluateCartela(marks){
   const all=cells=>cells.every(i=>marks.has(i));
   const rows=[0,1,2,3,4].map(r=>[0,1,2,3,4].map(c=>r*5+c));
   const cols=[0,1,2,3,4].map(c=>[0,1,2,3,4].map(r=>r*5+c));
   const diags=[[0,6,12,18,24],[4,8,12,16,20]];
-  switch(pat){
-    case 'h1':return rows.filter(all).length>=1;
-    case 'h2':return rows.filter(all).length>=2;
-    case 'h3':return rows.filter(all).length>=3;
-    case 'v1':return cols.filter(all).length>=1;
-    case 'v2':return cols.filter(all).length>=2;
-    case 'diag':return diags.some(all);
-    case 'corners':return all([0,4,20,24]);
-    case 'full':return all(Array.from({length:25},(_,i)=>i));
-    default:return false;
+  const allCells=Array.from({length:25},(_,i)=>i);
+
+  // Full House check
+  if(zigTarget==='full'||enabledDesigns.full){
+    const met=all(allCells);
+    return {
+      met,
+      completedCount:met?1:0,
+      matchedLabels:met?[designName('full')]:[],
+      winningCells:new Set(met?allCells:[])
+    };
   }
+
+  let completedCount=0;
+  const matchedLabels=[];
+  const winningCells=new Set([12]);
+
+  if(enabledDesigns.horiz){
+    rows.forEach((rCells,idx)=>{
+      if(all(rCells)){
+        completedCount++;
+        matchedLabels.push((lang==='am'?'ወደ ጎን #':'Horizontal #')+(idx+1));
+        rCells.forEach(c=>winningCells.add(c));
+      }
+    });
+  }
+  if(enabledDesigns.vert){
+    cols.forEach((cCells,idx)=>{
+      if(all(cCells)){
+        completedCount++;
+        matchedLabels.push((lang==='am'?'ቋሚ #':'Vertical #')+(idx+1));
+        cCells.forEach(c=>winningCells.add(c));
+      }
+    });
+  }
+  if(enabledDesigns.diag){
+    diags.forEach((dCells,idx)=>{
+      if(all(dCells)){
+        completedCount++;
+        matchedLabels.push((lang==='am'?'ዲያጎናል #':'Diagonal #')+(idx+1));
+        dCells.forEach(c=>winningCells.add(c));
+      }
+    });
+  }
+  if(enabledDesigns.corners){
+    const c4=[0,4,20,24];
+    if(all(c4)){
+      completedCount++;
+      matchedLabels.push(lang==='am'?'አራት ማዕዘናት':'4 Corners');
+      c4.forEach(c=>winningCells.add(c));
+    }
+  }
+
+  return {
+    met:completedCount>=zigTarget,
+    completedCount,
+    matchedLabels,
+    winningCells
+  };
 }
 
 // ================= STRINGS =================
@@ -517,7 +604,7 @@ const STR={
     goodBingoBtn:'Good Bingo ✓',
     goodBingoTitle:'✅ GOOD BINGO! ትክክለኛ አሸናፊ ✅',
     badBingoTitle:'❌ BINGO አይደለም (ገና አልሞላም)',
-    badBingoSub:'ይህ ካርቴላ የመረጡትን ንድፍ ({0}) ገና አላሟላም — ጨዋታው ይቀጥላል።',
+    badBingoSub:'የሚፈለገው {0} ሲሆን ይህ ካርቴላ ያለው {1} ዝግ ብቻ ነው — ጨዋታው ይቀጥላል።',
     notRegisteredWarn:'⚠️ ማሳሰቢያ፡ ካርቴላ #{0} መጀመሪያ Save ከተደረጉት ዝርዝር ውስጥ አልነበረም።',
     enterValidCard:'እባክዎ ከ1 እስከ 100 ያለ የካርቴላ ቁጥር ያስገቡ',
     continueBtn:'ጨዋታ ቀጥል ▶',
@@ -526,7 +613,7 @@ const STR={
     shuffleBtn:'በውዝ (Shuffle) 🔀',
     shuffledToast:'🔀 ቁጥሮቹ (1–75) በሚገባ ተበውዘዋል! ({0} ዙር)',
     pickCartelas:'ካርቴላዎች ምረጥ ({0})',
-    pickPattern:'የአሸናፊ ንድፍ ({0})',
+    pickPattern:'መዝጊያ ዲዛይን ({0})',
     callBtn:'ቀጣይ ቁጥር ጥራ',
     autoBtn:'በራስ-ሰር ጥራ',
     stopBtn:'አቁም ⏸',
@@ -543,7 +630,7 @@ const STR={
     searchPh:'የካርቴላ ቁጥር ፈልግ (ለምሳሌ 27)...',
     holderPh:'የተጫዋች ስም (አማራጭ)',
     selectCartelasTitle:'የተመረጡ ካርቴላዎችን Tick ያድርጉ (001–100)',
-    selectPatternTitle:'የአሸናፊ ንድፍ ይምረጡ',
+    selectPatternTitle:'የመዝጊያ ዲዛይን እና ዝግ ብዛት ይምረጡ',zigCountTitle:'1. በስንት ዝግ ይዘጋ? (ብዛት ይምረጡ)',zigDesignsTitle:'2. የሚፈቀዱ የመዝጊያ መስመሮች (Tick ያድርጉ)',
     registeredTitle:'የተመዘገቡ ካርቴላዎች ({0})',
     noneRegistered:'ገና የተመዘገበ ካርቴላ የለም። «ካርቴላዎች ምረጥ» ተጭነው Tick ያድርጉ።',
     savedToast:'{0} ካርቴላዎች ተቀምጠዋል (Saved)!',
@@ -584,7 +671,7 @@ const STR={
     goodBingoBtn:'Good Bingo ✓',
     goodBingoTitle:'✅ GOOD BINGO! VALID WINNER ✅',
     badBingoTitle:'❌ NOT BINGO YET',
-    badBingoSub:'This cartela has not completed the pattern ({0}) yet — game continues.',
+    badBingoSub:'Required: {0}, but this cartela only has {1} completed — game continues.',
     notRegisteredWarn:'⚠️ Note: Cartela #{0} was not in the saved active list.',
     enterValidCard:'Please enter a valid cartela number (1–100)',
     continueBtn:'Resume Game ▶',
@@ -593,7 +680,7 @@ const STR={
     shuffleBtn:'Shuffle (በውዝ) 🔀',
     shuffledToast:'🔀 All 75 balls shuffled! (Mix #{0})',
     pickCartelas:'Select Cartelas ({0})',
-    pickPattern:'Winning Pattern ({0})',
+    pickPattern:'Closing Design ({0})',
     callBtn:'Next Number',
     autoBtn:'Auto-Call',
     stopBtn:'Pause ⏸',
@@ -610,7 +697,7 @@ const STR={
     searchPh:'Search cartela number (e.g. 27)...',
     holderPh:'Player name (optional)',
     selectCartelasTitle:'Tick Active Cartelas (001–100)',
-    selectPatternTitle:'Choose Winning Pattern',
+    selectPatternTitle:'Choose Closing Designs & Line Count',zigCountTitle:'1. How many lines (ዝግ) to close?',zigDesignsTitle:'2. Allowed closing designs (Tick any combination)',
     registeredTitle:'Registered Cartelas ({0})',
     noneRegistered:'No cartelas registered yet. Tap "Select Cartelas" to tick & save.',
     savedToast:'Saved {0} active cartelas!',
@@ -821,12 +908,13 @@ try{
   if(raw){
     const d=JSON.parse(raw);
     if(d.savedCartelas)savedCartelas=d.savedCartelas;
-    if(d.pattern&&PAT_CELLS[d.pattern])pattern=d.pattern;
+    if(d.zigTarget)zigTarget=d.zigTarget;
+    if(d.enabledDesigns)enabledDesigns=Object.assign({},enabledDesigns,d.enabledDesigns);
   }
 }catch(e){}
 
 function persistHost(){
-  try{localStorage.setItem('enew_bingo_host',JSON.stringify({savedCartelas,pattern}));}catch(e){}
+  try{localStorage.setItem('enew_bingo_host',JSON.stringify({savedCartelas,zigTarget,enabledDesigns}));}catch(e){}
 }
 
 function shuffleArr(a){
@@ -883,10 +971,40 @@ function saveCartelas(){
   render();
 }
 
-function setPattern(p){
-  pattern=p;
+function setZigTarget(cnt){
+  zigTarget=cnt;
+  if(cnt==='full'){
+    enabledDesigns.full=true;
+  }else{
+    enabledDesigns.full=false;
+    // Ensure at least one line design is active
+    if(!enabledDesigns.horiz&&!enabledDesigns.vert&&!enabledDesigns.diag&&!enabledDesigns.corners){
+      enabledDesigns.horiz=true;enabledDesigns.vert=true;enabledDesigns.diag=true;enabledDesigns.corners=true;
+    }
+  }
   persistHost();
-  openMenu=null;
+  render();
+}
+
+function toggleDesign(key){
+  if(key==='full'){
+    zigTarget='full';
+    enabledDesigns.full=true;
+    persistHost();
+    render();
+    return;
+  }
+  if(zigTarget==='full')zigTarget=1;
+  enabledDesigns.full=false;
+  const nextVal=!enabledDesigns[key];
+  // Prevent unchecking the very last active design
+  const activeOthers=['horiz','vert','diag','corners'].filter(k=>k!==key&&enabledDesigns[k]).length;
+  if(!nextVal&&activeOthers===0){
+    toast(lang==='am'?'ቢያንስ 1 የመዝጊያ ዲዛይን መመረጥ አለበት':'At least 1 closing design must stay active');
+    return;
+  }
+  enabledDesigns[key]=nextVal;
+  persistHost();
   render();
 }
 
@@ -979,11 +1097,12 @@ function verifyGoodBingo(){
   const id=String(raw).padStart(3,'0');
   const card=CARDS[raw-1];
   const marks=computeMarks(card);
-  const valid=patternMet(marks,pattern);
+  const evalRes=evaluateCartela(marks);
+  const valid=evalRes.met;
   const isRegistered=id in savedCartelas;
   const holder=isRegistered?(savedCartelas[id]||''):'';
 
-  checkResult={valid,id,holder,card,marks,isRegistered};
+  checkResult={valid,id,holder,card,marks,isRegistered,evalRes};
   if(valid){
     status='ended';
     winners=[{id,holder,card,marks}];
@@ -1045,14 +1164,20 @@ function sharePlayerApp(){
 // ================= RENDER =================
 function winnerCardHtml(w){
   const heads=BLETTERS.map(l=>`<div class="bhead">${l}</div>`).join('');
+  const winSet=(w.evalRes&&w.evalRes.winningCells)?w.evalRes.winningCells:new Set();
   const cells=w.card.nums.map((v,i)=>{
     const free=v==='FREE';
     const hit=w.marks.has(i);
-    return `<div class="bcell ${free?'free':''} ${hit?'hit':''}">${free?'FREE':v}</div>`;
+    const isWinLine=winSet.has(i);
+    return `<div class="bcell ${free?'free':''} ${hit?'hit':''}" style="${isWinLine&&!free?'outline:2px solid #2ecc71;':''}">${free?'FREE':v}</div>`;
   }).join('');
   const who=w.holder?` — ${w.holder}`:'';
+  const matchedTxt=(w.evalRes&&w.evalRes.matchedLabels&&w.evalRes.matchedLabels.length)
+    ?`<div style="font-size:12.5px;color:#2ecc71;font-weight:700;margin-top:4px">${w.evalRes.matchedLabels.join(' + ')}</div>`
+    :'';
   return `<div style="margin-top:12px">
     <div style="font-weight:800;font-size:18px;color:#fff">${t('cardLabel',w.id)}${who}</div>
+    ${matchedTxt}
     <div class="bgrid">${heads}${cells}</div>
   </div>`;
 }
@@ -1075,7 +1200,7 @@ function render(){
       <button class="btn gold" onclick="startRound()" ${activeIds.length?'':'disabled'}>${t('start')}</button>
       <button class="btn ghost" onclick="shuffleBingo()">${t('shuffleBtn')}</button>
       <button class="btn ${openMenu==='cartelas'?'gold':''}" onclick="toggleMenu('cartelas')">${t('pickCartelas',activeIds.length)} ${openMenu==='cartelas'?'▲':'▼'}</button>
-      <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',patName(pattern))} ${openMenu==='pattern'?'▲':'▼'}</button>
+      <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',zigShortLabel())} ${openMenu==='pattern'?'▲':'▼'}</button>
       <button class="btn red" onclick="clearAllSavedCartelas()" ${activeIds.length?'':'disabled'}>${t('clearCartelaBtn')}</button>
     `;
   }else if(status==='playing'){
@@ -1084,7 +1209,7 @@ function render(){
       <button class="btn ${autoTimer?'red':'green'}" onclick="toggleAuto()">${autoTimer?t('stopBtn'):t('continueBtn')}</button>
       <button class="btn ghost" onclick="shuffleBingo()">${t('shuffleBtn')}</button>
       <button class="btn ${openMenu==='cartelas'?'gold':''}" onclick="toggleMenu('cartelas')">${t('pickCartelas',activeIds.length)} ${openMenu==='cartelas'?'▲':'▼'}</button>
-      <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',patName(pattern))} ${openMenu==='pattern'?'▲':'▼'}</button>
+      <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',zigShortLabel())} ${openMenu==='pattern'?'▲':'▼'}</button>
       <button class="btn red" onclick="clearAllSavedCartelas()">${t('clearCartelaBtn')}</button>
     `;
   }else{
@@ -1103,7 +1228,7 @@ function render(){
     <div class="caller-info">
       <div class="big">${t('lastLabel')}: ${ballText}</div>
       <div class="am-sub">${amDisplay}</div>
-      <div class="sub">${t('calledCount',called.length)} · ${patName(pattern)}</div>
+      <div class="sub">${t('calledCount',called.length)} · ${zigSummaryLabel()}</div>
     </div>
   </div>`;
 
@@ -1150,20 +1275,33 @@ function render(){
       </div>
     </div>`;
   }else if(openMenu==='pattern'){
-    const rows=PAT_KEYS.map(p=>{
-      const sel=pattern===p;
-      return `<div class="patrow ${sel?'sel':''}" onclick="setPattern('${p}')">
-        ${patPreview(p)}
-        <span style="flex:1;font-weight:700;font-size:13px">${patName(p)}</span>
-        <span style="color:var(--gold);font-weight:800">${sel?'✓':''}</span>
+    const countBtns=ZIG_COUNTS.map(cnt=>{
+      const active=(zigTarget===cnt);
+      const lbl=cnt==='full'?(lang==='am'?'ሙሉ ዝግ':'Full House'):(lang==='am'?`${cnt} ዝግ`:`${cnt} Line${cnt>1?'s':''}`);
+      return `<button class="schip ${active?'active':''}" onclick="setZigTarget(${typeof cnt==='string'?`'${cnt}'`:cnt})">${lbl}</button>`;
+    }).join('');
+
+    const rows=DESIGN_KEYS.map(k=>{
+      const on=(k==='full')?(zigTarget==='full'):(zigTarget!=='full'&&!!enabledDesigns[k]);
+      return `<div class="patrow ${on?'sel':''}" onclick="toggleDesign('${k}')">
+        ${designPreview(k)}
+        <span style="flex:1;font-weight:700;font-size:13px">${designName(k)}</span>
+        <span class="chk" style="width:22px;height:22px;border-radius:6px;border:2px solid var(--gold);display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#111;background:${on?'var(--gold)':'transparent'}">${on?'✓':''}</span>
       </div>`;
     }).join('');
+
     drawerHtml=`<div class="drawer">
       <div class="drawer-hdr">
         <b style="color:var(--gold)">${t('selectPatternTitle')}</b>
         <button class="drawer-close" onclick="closeMenu()">${t('closeBtn')}</button>
       </div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px">${t('zigCountTitle')}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px">${countBtns}</div>
+      <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:6px">${t('zigDesignsTitle')}</div>
       <div class="patlist">${rows}</div>
+      <div style="margin-top:10px;text-align:right">
+        <button class="btn green" style="padding:8px 14px;font-size:13px" onclick="closeMenu()">${t('saveBtn')}</button>
+      </div>
     </div>`;
   }
 
@@ -1175,7 +1313,7 @@ function render(){
     if(r.valid){
       checkBanner=`<div class="check-res good">
         <h2 style="margin:0 0 6px;color:#2ecc71;font-size:21px">${t('goodBingoTitle')}</h2>
-        <div class="muted" style="color:#fff">${patName(pattern)}</div>
+        <div class="muted" style="color:#fff">${zigSummaryLabel()}</div>
         ${regWarn}
         ${winnerCardHtml(r)}
         <div style="margin-top:12px"><button class="btn gold" onclick="newGame()">${t('newGame')}</button></div>
@@ -1183,7 +1321,7 @@ function render(){
     }else{
       checkBanner=`<div class="check-res bad">
         <h2 style="margin:0 0 6px;color:#ff6b81;font-size:20px">${t('badBingoTitle')}</h2>
-        <div class="muted" style="color:#fff">${t('badBingoSub',patName(pattern))}</div>
+        <div class="muted" style="color:#fff">${t('badBingoSub',zigSummaryLabel(),r.evalRes?r.evalRes.completedCount:0)}</div>
         ${regWarn}
         ${winnerCardHtml(r)}
         <div style="margin-top:12px;display:flex;gap:8px;justify-content:center">
