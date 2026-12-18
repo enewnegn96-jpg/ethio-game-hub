@@ -535,6 +535,8 @@ const STR={
     unmuteBtn:'ድምፅ ክፈት 🔊',
     volLabel:'ድምፅ',
     newGame:'አዲስ ጨዋታ 🔄',
+    clearCartelaBtn:'ካርቴላ አጽዳ (Clear) 🗑️',
+    clearedCartelaToast:'ሁሉም የተመዘገቡ ካርቴላዎች ጸድተዋል!',
     saveBtn:'Save (አስቀምጥ) ✓',
     closeBtn:'ዝጋ ✕',
     clearAll:'ሁሉንም አጽዳ',
@@ -600,6 +602,8 @@ const STR={
     unmuteBtn:'Unmute 🔊',
     volLabel:'Volume',
     newGame:'New Game 🔄',
+    clearCartelaBtn:'Clear Cartela 🗑️',
+    clearedCartelaToast:'All registered cartelas have been cleared!',
     saveBtn:'Save ✓',
     closeBtn:'Close ✕',
     clearAll:'Clear All',
@@ -831,16 +835,33 @@ function shuffleArr(a){
 }
 
 function toggleMenu(which){
-  if(status!=='lobby'){toast(t('locked'));return;}
   if(openMenu===which){
     openMenu=null;
   }else{
+    if(status==='playing')stopAuto(); // Pause auto-call while editing cartelas or pattern
     openMenu=which;
     if(which==='cartelas'){
       draftCartelas=Object.assign({},savedCartelas);
       searchFilter='';
     }
   }
+  render();
+}
+
+function clearAllSavedCartelas(){
+  stopAuto();
+  savedCartelas={};
+  draftCartelas={};
+  openMenu=null;
+  status='lobby';
+  pool=[];
+  called=[];
+  lastNum=null;
+  winners=[];
+  checkResult=null;
+  checkInputVal='';
+  persistHost();
+  toast(t('clearedCartelaToast'));
   render();
 }
 function closeMenu(){openMenu=null;render();}
@@ -863,7 +884,6 @@ function saveCartelas(){
 }
 
 function setPattern(p){
-  if(status!=='lobby'){toast(t('locked'));return;}
   pattern=p;
   persistHost();
   openMenu=null;
@@ -1056,15 +1076,23 @@ function render(){
       <button class="btn ghost" onclick="shuffleBingo()">${t('shuffleBtn')}</button>
       <button class="btn ${openMenu==='cartelas'?'gold':''}" onclick="toggleMenu('cartelas')">${t('pickCartelas',activeIds.length)} ${openMenu==='cartelas'?'▲':'▼'}</button>
       <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',patName(pattern))} ${openMenu==='pattern'?'▲':'▼'}</button>
+      <button class="btn red" onclick="clearAllSavedCartelas()" ${activeIds.length?'':'disabled'}>${t('clearCartelaBtn')}</button>
     `;
   }else if(status==='playing'){
     controls=`
       <button class="btn gold" onclick="callNumber()">${t('callBtn')}</button>
       <button class="btn ${autoTimer?'red':'green'}" onclick="toggleAuto()">${autoTimer?t('stopBtn'):t('continueBtn')}</button>
       <button class="btn ghost" onclick="shuffleBingo()">${t('shuffleBtn')}</button>
+      <button class="btn ${openMenu==='cartelas'?'gold':''}" onclick="toggleMenu('cartelas')">${t('pickCartelas',activeIds.length)} ${openMenu==='cartelas'?'▲':'▼'}</button>
+      <button class="btn ${openMenu==='pattern'?'gold':''}" onclick="toggleMenu('pattern')">${t('pickPattern',patName(pattern))} ${openMenu==='pattern'?'▲':'▼'}</button>
+      <button class="btn red" onclick="clearAllSavedCartelas()">${t('clearCartelaBtn')}</button>
     `;
   }else{
-    controls=`<button class="btn gold" onclick="newGame()">${t('newGame')}</button>`;
+    controls=`
+      <button class="btn gold" onclick="newGame()">${t('newGame')}</button>
+      <button class="btn ${openMenu==='cartelas'?'gold':''}" onclick="toggleMenu('cartelas')">${t('pickCartelas',activeIds.length)} ${openMenu==='cartelas'?'▲':'▼'}</button>
+      <button class="btn red" onclick="clearAllSavedCartelas()">${t('clearCartelaBtn')}</button>
+    `;
   }
 
   // Synchronized Call Ball + Amharic Pronunciation Display
@@ -1094,7 +1122,7 @@ function render(){
 
   // Drawer: Cartela Tick + Save
   let drawerHtml='';
-  if(status==='lobby'&&openMenu==='cartelas'){
+  if(openMenu==='cartelas'){
     const draftCount=Object.keys(draftCartelas).length;
     const q=searchFilter.trim();
     const filtered=CARDS.filter(c=>!q||c.id.includes(q)||String(c.num)===q);
@@ -1121,7 +1149,7 @@ function render(){
         <button class="btn green" onclick="saveCartelas()">${t('saveBtn')} (${draftCount})</button>
       </div>
     </div>`;
-  }else if(status==='lobby'&&openMenu==='pattern'){
+  }else if(openMenu==='pattern'){
     const rows=PAT_KEYS.map(p=>{
       const sel=pattern===p;
       return `<div class="patrow ${sel?'sel':''}" onclick="setPattern('${p}')">
