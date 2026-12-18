@@ -197,6 +197,48 @@ input[type=range]{accent-color:var(--gold);width:95px;cursor:pointer}
 .bcell.hit{background:var(--gold);color:#111}
 .bcell.free{background:var(--green);color:#fff;font-size:11px}
 
+
+/* Top 3-Game Switcher Bar */
+.game-tabs{
+  display:flex;gap:6px;justify-content:center;flex-wrap:wrap;
+  padding:4px 16px 10px;max-width:720px;margin:auto
+}
+.gtab{
+  background:var(--panel);color:var(--text);border:1px solid var(--line);
+  border-radius:11px;padding:9px 14px;cursor:pointer;font-size:13.5px;
+  font-weight:700;font-family:inherit;transition:all .15s
+}
+.gtab.active{background:var(--gold);color:#111;border-color:var(--gold)}
+
+/* Spin Wheel */
+.wheel-wrap{position:relative;width:240px;height:240px;margin:14px auto}
+.wheel{
+  width:240px;height:240px;border-radius:50%;
+  border:6px solid var(--gold);
+  transition:transform 3.2s cubic-bezier(.15,.82,.2,1);
+  box-shadow:0 0 28px rgba(212,160,23,.32);
+  position:relative;overflow:hidden
+}
+.wlabel{
+  position:absolute;left:50%;top:50%;width:90px;margin-left:-45px;margin-top:-12px;
+  text-align:center;font-weight:800;font-size:14px;color:#fff;
+  text-shadow:0 1px 4px rgba(0,0,0,.8);pointer-events:none
+}
+.ptr{text-align:center;color:var(--gold);font-size:24px;line-height:1;margin-bottom:-6px}
+
+/* Memory Puzzle */
+.mem-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:8px;
+  max-width:320px;margin:14px auto
+}
+.mem{
+  aspect-ratio:1/1;font-size:28px;display:flex;align-items:center;justify-content:center;
+  border-radius:12px;background:#1b2750;border:2px solid #2a3a70;
+  cursor:pointer;user-select:none;transition:transform .15s,background .2s
+}
+.mem.open{background:var(--blue);border-color:#fff}
+.mem.done{background:var(--green);border-color:#2ecc71}
+
 .toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
   background:var(--gold);color:#111;padding:10px 18px;border-radius:10px;
@@ -215,6 +257,11 @@ input[type=range]{accent-color:var(--gold);width:95px;cursor:pointer}
     <button class="lb" id="btnEn" onclick="setLang('en')">English</button>
   </div>
 </header>
+<div class="game-tabs">
+  <button class="gtab active" id="tabBingo" onclick="switchGame('bingo')">🎱 እኔው ቢንጎ</button>
+  <button class="gtab" id="tabSpin" onclick="switchGame('spin')">🎡 የመንኮራኩር ሽክርክሪት</button>
+  <button class="gtab" id="tabMem" onclick="switchGame('memory')">🧩 የእንቆቅልሽ ፍልሚያ</button>
+</div>
 
 <main id="appMain"></main>
 <div class="toast" id="toast"></div>
@@ -415,6 +462,19 @@ let lang='am';
 const STR={
   am:{
     logo:'እኔው ቢንጎ',
+    tabBingo:'🎱 እኔው ቢንጎ',
+    tabSpin:'🎡 የመንኮራኩር ሽክርክሪት',
+    tabMem:'🧩 የእንቆቅልሽ ፍልሚያ',
+    spinTitle:'የመንኮራኩር ሽክርክሪት (Spin Wheel)',
+    spinHint:'መንኮራኩሩን ያሽከርክሩና ሽልማትዎን ይሞክሩ!',
+    spinBtn:'አሽከርክር 🎡',
+    spinWon:'🎉 እንኳን ደስ አለዎት! {0} ነጥብ አሸንፈዋል!',
+    spinZero:'በዚህ ዙር ሽልማት የለም — እንደገና ይሞክሩ!',
+    spinPrizes:'ሽልማቶች',
+    memTitle:'የእንቆቅልሽ ፍልሚያ (Memory Puzzle)',
+    memMoves:'እንቅስቃሴ፡ {0} · የተገኙ ጥንዶች፡ {1}/8',
+    memSolved:'🎉 በ{0} እንቅስቃሴ ተፈትቷል! በጣም ጥሩ!',
+    memRestart:'እንደገና ጀምር 🔄',
     lobbyHint:'ሰዎች የሚጫወቱባቸውን ካርቴላዎች Tick ያድርጉና «Save (አስቀምጥ)» ይጫኑ፤ ከዚያ «ጨዋታ ጀምር» ሲሉ በራስ-ሰር መጥራት ይጀምራል።',
     playingHint:'ጨዋታ በመካሄድ ላይ ነው — ተጫዋች «BINGO» ሲል ቁጥሩን ከታች አስገብተው «Good Bingo» ይጫኑ።',
     endedHint:'ጨዋታው ተጠናቋል! አዲስ ዙር ለመጀመር «አዲስ ጨዋታ» ይጫኑ።',
@@ -463,6 +523,19 @@ const STR={
   },
   en:{
     logo:'ENEW BINGO',
+    tabBingo:'🎱 Enew Bingo',
+    tabSpin:'🎡 Spin Wheel',
+    tabMem:'🧩 Puzzle Battle',
+    spinTitle:'Spin Wheel',
+    spinHint:'Spin the wheel and test your luck!',
+    spinBtn:'Spin Now 🎡',
+    spinWon:'🎉 Congratulations! You won {0} points!',
+    spinZero:'No prize this spin — try again!',
+    spinPrizes:'Prizes',
+    memTitle:'Puzzle Battle (Memory)',
+    memMoves:'Moves: {0} · Matched Pairs: {1}/8',
+    memSolved:'🎉 Solved in {0} moves! Great job!',
+    memRestart:'Play Again 🔄',
     lobbyHint:'Tick active cartelas, press "Save", then tap "Start Game" to begin automatic calling.',
     playingHint:'Game in progress — when a player calls BINGO, enter their cartela number and tap "Good Bingo".',
     endedHint:'Round finished! Tap "New Game" to play again with the same cartelas.',
@@ -520,12 +593,121 @@ function toast(msg){
   el.textContent=msg;el.classList.add('show');
   clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2200);
 }
+let activeGame='bingo'; // 'bingo' | 'spin' | 'memory'
+
+function switchGame(g){
+  activeGame=g;
+  if(g==='memory'&&!memState)initMemory();
+  render();
+}
+
 function setLang(l){
   lang=l;
   document.getElementById('btnAm').classList.toggle('active',l==='am');
   document.getElementById('btnEn').classList.toggle('active',l==='en');
   document.getElementById('appLogo').textContent=t('logo');
   render();
+}
+
+// ================= SPIN WHEEL =================
+const SPIN_PRIZES=[0,10,20,50,100,5];
+const SPIN_COLORS=['#1e5aa8','#d4a017','#078930','#c8102e','#6b3fa0','#0f7c8c'];
+let spinDeg=0;
+let spinning=false;
+let lastSpinMsg='';
+
+function doSpin(){
+  if(spinning)return;
+  spinning=true;
+  lastSpinMsg='';
+  const i=Math.floor(Math.random()*SPIN_PRIZES.length);
+  const center=i*60+30;
+  spinDeg+=360*5+((360-center)-(spinDeg%360)+360)%360;
+  const w=document.getElementById('spinWheelEl');
+  const b=document.getElementById('spinActBtn');
+  if(b)b.disabled=true;
+  if(w)w.style.transform='rotate('+spinDeg+'deg)';
+  setTimeout(()=>{
+    spinning=false;
+    const prize=SPIN_PRIZES[i];
+    lastSpinMsg=prize>0?t('spinWon',prize):t('spinZero');
+    toast(lastSpinMsg);
+    render();
+  },3300);
+}
+
+function renderSpin(){
+  const grad=SPIN_COLORS.map((c,i)=>`${c} ${i*60}deg ${(i+1)*60}deg`).join(',');
+  const labels=SPIN_PRIZES.map((p,i)=>{
+    const ang=i*60+30;
+    return `<div class="wlabel" style="transform:rotate(${ang}deg) translateY(-76px) rotate(-${ang}deg)">${p}</div>`;
+  }).join('');
+  document.getElementById('appMain').innerHTML=`
+    <div class="card center">
+      <h3>${t('spinTitle')}</h3>
+      <p class="muted">${t('spinHint')}</p>
+      <div class="ptr">▼</div>
+      <div class="wheel-wrap">
+        <div id="spinWheelEl" class="wheel" style="background:conic-gradient(${grad});transform:rotate(${spinDeg}deg)">${labels}</div>
+      </div>
+      <p class="muted">${t('spinPrizes')}: <b>${SPIN_PRIZES.join(' · ')}</b></p>
+      ${lastSpinMsg?`<p style="color:var(--gold);font-weight:800;font-size:16px">${lastSpinMsg}</p>`:''}
+      <button class="btn gold" id="spinActBtn" onclick="doSpin()" ${spinning?'disabled':''}>${t('spinBtn')}</button>
+    </div>
+  `;
+}
+
+// ================= MEMORY PUZZLE =================
+let memState=null;
+function initMemory(){
+  const sym=['🦁','🐪','☕','🌿','🏔️','🥁','🦅','🐎'];
+  const deck=shuffleArr([...sym,...sym]).map(s=>({s,open:false,done:false}));
+  memState={deck,first:null,lock:false,moves:0,matched:0};
+}
+function flipMem(i){
+  if(!memState)initMemory();
+  const c=memState.deck[i];
+  if(memState.lock||c.open||c.done)return;
+  c.open=true;
+  if(memState.first===null){
+    memState.first=i;
+    render();
+    return;
+  }
+  memState.moves++;
+  const f=memState.deck[memState.first];
+  if(f.s===c.s){
+    f.done=c.done=true;
+    f.open=c.open=false;
+    memState.matched++;
+    memState.first=null;
+    render();
+  }else{
+    memState.lock=true;
+    render();
+    setTimeout(()=>{
+      f.open=c.open=false;
+      memState.first=null;
+      memState.lock=false;
+      render();
+    },650);
+  }
+}
+function renderMemory(){
+  if(!memState)initMemory();
+  const solved=memState.matched===8;
+  const cells=memState.deck.map((c,i)=>`
+    <div class="mem ${c.done?'done':c.open?'open':''}" onclick="flipMem(${i})">${c.open||c.done?c.s:'?'}</div>
+  `).join('');
+  document.getElementById('appMain').innerHTML=`
+    <div class="card center">
+      <h3>${t('memTitle')}</h3>
+      <p class="muted">${t('memMoves',memState.moves,memState.matched)}</p>
+      <div class="mem-grid">${cells}</div>
+      ${solved?`<p style="color:var(--gold);font-weight:800;font-size:16px">${t('memSolved',memState.moves)}</p>`:''}
+      <button class="btn gold" style="margin-top:8px" onclick="initMemory();render()">${t('memRestart')}</button>
+    </div>
+  `;
 }
 
 // ================= GAME STATE =================
@@ -746,6 +928,14 @@ function winnerCardHtml(w){
 }
 
 function render(){
+  const tb=document.getElementById('tabBingo');
+  const ts=document.getElementById('tabSpin');
+  const tm=document.getElementById('tabMem');
+  if(tb){tb.textContent=t('tabBingo');tb.classList.toggle('active',activeGame==='bingo');}
+  if(ts){ts.textContent=t('tabSpin');ts.classList.toggle('active',activeGame==='spin');}
+  if(tm){tm.textContent=t('tabMem');tm.classList.toggle('active',activeGame==='memory');}
+  if(activeGame==='spin'){renderSpin();return;}
+  if(activeGame==='memory'){renderMemory();return;}
   const activeIds=Object.keys(savedCartelas).sort();
   const statusMsg=status==='lobby'?t('lobbyHint'):status==='playing'?t('playingHint'):t('endedHint');
 
