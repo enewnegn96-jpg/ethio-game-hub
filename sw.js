@@ -1,4 +1,4 @@
-const CACHE_NAME = 'enew-bingo-cartela-v1';
+const CACHE_NAME = 'liyo-bingo-v3';
 const ASSETS = [
   '/cartela.html',
   '/manifest.json',

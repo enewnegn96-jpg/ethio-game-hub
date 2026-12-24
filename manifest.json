@@ -1,7 +1,7 @@
 {
-  "name": "እኔው ቢንጎ ካርቴላ",
-  "short_name": "ቢንጎ ካርቴላ",
-  "description": "የእኔው ቢንጎ ተጫዋቾች ካርቴላ መመልከቻ እና መጫወቻ አፕ",
+  "name": "Liyo Bingo",
+  "short_name": "Liyo Bingo",
+  "description": "Liyo Bingo — ሊዮ ቢንጎ ካርቴላ መመልከቻ እና መጫወቻ አፕ",
   "start_url": "/cartela.html",
   "scope": "/",
   "display": "standalone",

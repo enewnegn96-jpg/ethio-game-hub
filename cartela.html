@@ -6,11 +6,11 @@
 <meta name="theme-color" content="#0b1020">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ቢንጎ ካርቴላ">
+<meta name="apple-mobile-web-app-title" content="Liyo Bingo">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>እኔው ቢንጎ ካርቴላ · ENEW BINGO APP</title>
+<title>Liyo Bingo · ሊዮ ቢንጎ</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -153,7 +153,7 @@ input:focus{border-color:var(--gold)}
 <body>
 <div class="stripe"></div>
 <header>
-  <div class="logo"><span class="logo-dot">B</span><span id="appTitle">እኔው ቢንጎ ካርቴላ</span></div>
+  <div class="logo"><img src="icon-192.png" alt="Liyo Bingo" style="width:30px;height:30px;border-radius:8px;object-fit:cover;border:1px solid var(--gold)"><span id="appTitle">ሊዮ ቢንጎ</span></div>
   <div class="hdr-r">
     <button class="lang-btn active" id="btnAm" onclick="setLang('am')">አማርኛ</button>
     <button class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
@@ -299,7 +299,7 @@ function saveLocal(){
 
 const STR={
   am:{
-    title:'እኔው ቢንጎ ካርቴላ',
+    title:'ሊዮ ቢንጎ',
     instTitle:'📲 እንደ አፕ (App) ስልክዎ ላይ ይጫኑት',
     instSub:'ያለ ብራውዘር እና ያለ ኢንተርኔት (Offline) በቀጥታ ከስልክዎ ስክሪን ይክፈቱ።',
     installBtn:'ጫን (Install)',
@@ -320,7 +320,7 @@ const STR={
     bingoShout:'🎉 BINGO! ካርቴላ #{0} አሸንፏል! ለአስተናጋጁ #{0} ይንገሩ!'
   },
   en:{
-    title:'ENEW BINGO CARTELA',
+    title:'LIYO BINGO',
     instTitle:'📲 Install as Phone App',
     instSub:'Open directly from your home screen and play offline anytime.',
     installBtn:'Install App',
@@ -453,7 +453,7 @@ function shareCartela(){
     shareUrl=u.toString();
   }catch(e){}
   if(navigator.share){
-    navigator.share({title:'እኔው ቢንጎ ካርቴላ #'+card.id,url:shareUrl}).catch(()=>{});
+    navigator.share({title:'ሊዮ ቢንጎ #'+card.id,url:shareUrl}).catch(()=>{});
   }else if(navigator.clipboard){
     navigator.clipboard.writeText(shareUrl).then(()=>toast(t('copied'))).catch(()=>toast(shareUrl));
   }else{

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>እኔው ቢንጎ · ENEW BINGO HOST</title>
+<title>Liyo Bingo · ሊዮ ቢንጎ</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -284,14 +284,14 @@ input[type=range]{accent-color:var(--gold);width:95px;cursor:pointer}
 <body>
 <div class="stripe"></div>
 <header>
-  <div class="logo" id="appLogo">እኔው ቢንጎ</div>
+  <div class="logo" style="display:flex;align-items:center;gap:8px"><img src="icon-192.png" alt="Liyo Bingo" style="width:30px;height:30px;border-radius:8px;object-fit:cover;border:1px solid var(--gold)"><span id="appLogo">ሊዮ ቢንጎ</span></div>
   <div class="hdr-r">
     <button class="lb active" id="btnAm" onclick="setLang('am')">አማርኛ</button>
     <button class="lb" id="btnEn" onclick="setLang('en')">English</button>
   </div>
 </header>
 <div class="game-tabs">
-  <button class="gtab active" id="tabBingo" onclick="switchGame('bingo')">🎱 እኔው ቢንጎ</button>
+  <button class="gtab active" id="tabBingo" onclick="switchGame('bingo')">🎱 ሊዮ ቢንጎ</button>
   <button class="gtab" id="tabSpin" onclick="switchGame('spin')">🎡 የመንኮራኩር ሽክርክሪት</button>
   <button class="gtab" id="tabMem" onclick="switchGame('memory')">🧩 የእንቆቅልሽ ፍልሚያ</button>
 </div>
@@ -581,8 +581,8 @@ function evaluateCartela(marks){
 let lang='am';
 const STR={
   am:{
-    logo:'እኔው ቢንጎ',
-    tabBingo:'🎱 እኔው ቢንጎ',
+    logo:'ሊዮ ቢንጎ',
+    tabBingo:'🎱 ሊዮ ቢንጎ',
     tabSpin:'🎡 የመንኮራኩር ሽክርክሪት',
     tabMem:'🧩 የእንቆቅልሽ ፍልሚያ',
     spinTitle:'የመንኮራኩር ሽክርክሪት (12 ክፍል · Odd)',
@@ -648,8 +648,8 @@ const STR={
     missingRec:'⚠️ የሰው ድምፅ ቅጂ (audio/am/{0}.mp3) ገና አልተጫነም። የሮቦት AI ድምፅ አልተጠቀምንም — እባክዎ የተቀዱትን የአማርኛ MP3 ፋይሎች (B1.mp3 እስከ O75.mp3) በ audio/am/ አቃፊ ውስጥ ያስገቡ።'
   },
   en:{
-    logo:'ENEW BINGO',
-    tabBingo:'🎱 Enew Bingo',
+    logo:'LIYO BINGO',
+    tabBingo:'🎱 Liyo Bingo',
     tabSpin:'🎡 Spin Wheel',
     tabMem:'🧩 Puzzle Battle',
     spinTitle:'Spin Wheel (12 Splits · Odd Multipliers)',
@@ -1153,7 +1153,7 @@ function sharePlayerApp(){
     url=u.toString();
   }catch(e){}
   if(navigator.share){
-    navigator.share({title:'እኔው ቢንጎ ካርቴላ',url}).catch(()=>{});
+    navigator.share({title:'ሊዮ ቢንጎ ካርቴላ',url}).catch(()=>{});
   }else if(navigator.clipboard){
     navigator.clipboard.writeText(url).then(()=>toast(url)).catch(()=>toast(url));
   }else{
