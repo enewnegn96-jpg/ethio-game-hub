@@ -352,7 +352,7 @@ function buildAll100Cards(){
     const cols=BRANGES.map(([lo,hi])=>{
       const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);
       for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-      return pool.slice(0,5).sort((a,b)=>a-b);
+      return pool.slice(0,5);
     });
     const nums=new Array(25);
     for(let r=0;r<5;r++)for(let c=0;c<5;c++)nums[r*5+c]=cols[c][r];
