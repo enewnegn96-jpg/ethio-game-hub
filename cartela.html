@@ -2,8 +2,15 @@
 <html lang="am">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>እኔው ቢንጎ ካርቴላ · ENEW BINGO CARTELA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ቢንጎ ካርቴላ">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>እኔው ቢንጎ ካርቴላ · ENEW BINGO APP</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -17,57 +24,72 @@
   --text:#f2f2f2;
   --muted:#9aa4c0;
 }
-*{box-sizing:border-box}
-html,body{margin:0;padding:0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;overscroll-behavior-y:contain}
 body{
   font-family:'Noto Sans Ethiopic',system-ui,-apple-system,sans-serif;
   background:radial-gradient(circle at top,#18244a,var(--bg)) fixed;
   color:var(--text);
   min-height:100vh;
+  padding-bottom:env(safe-area-inset-bottom,16px);
 }
 .stripe{height:6px;background:linear-gradient(90deg,var(--red) 33%,var(--gold) 33% 66%,var(--green) 66%)}
 header{
   display:flex;justify-content:space-between;align-items:center;
-  padding:14px 16px;max-width:520px;margin:auto;gap:8px
+  padding:12px 16px;max-width:520px;margin:auto;gap:8px
 }
-.logo{font-weight:800;color:var(--gold);font-size:19px;letter-spacing:.5px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold);font-size:18px}
+.logo-dot{
+  width:30px;height:30px;border-radius:8px;background:var(--gold);color:#111;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:16px
+}
+.hdr-r{display:flex;gap:6px;align-items:center}
 .lang-btn{
   background:var(--panel);color:var(--text);border:1px solid var(--line);
-  border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px;font-family:inherit
+  border-radius:999px;padding:6px 11px;cursor:pointer;font-size:12.5px;font-family:inherit
 }
 .lang-btn.active{border-color:var(--gold);color:var(--gold)}
-main{padding:12px 16px 32px;max-width:520px;margin:auto}
+
+main{padding:8px 14px 28px;max-width:520px;margin:auto}
+
+/* Install App Banner */
+.install-banner{
+  background:linear-gradient(135deg,#1b2a56,#131b33);
+  border:1.5px solid var(--gold);border-radius:16px;
+  padding:13px 15px;margin-bottom:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 8px 20px rgba(0,0,0,.35)
+}
+.install-text{font-size:13px;line-height:1.4}
+.install-text b{color:var(--gold);display:block;font-size:14px}
+
 .card{
   background:var(--panel);border:1px solid var(--line);
-  border-radius:16px;padding:18px;margin-bottom:14px;
+  border-radius:18px;padding:16px;margin-bottom:14px;
   box-shadow:0 10px 28px rgba(0,0,0,.35)
 }
-.card h2{margin:0 0 6px;color:var(--gold);font-size:18px;text-align:center}
-.muted{color:var(--muted);font-size:13px;text-align:center;margin:0 0 12px}
+.card h2{margin:0 0 4px;color:var(--gold);font-size:17px;text-align:center}
+.muted{color:var(--muted);font-size:12.5px;text-align:center;margin:0 0 10px}
+
 .input-row{display:flex;gap:8px;align-items:stretch}
-input[type=number],input[type=text]{
-  flex:1;padding:13px 14px;border-radius:12px;border:2px solid var(--line);
-  background:#0e1530;color:#fff;font-size:20px;font-weight:800;
-  text-align:center;font-family:inherit;outline:none;transition:border-color .2s
+input[type=number]{
+  flex:1;padding:12px;border-radius:12px;border:2px solid var(--line);
+  background:#0e1530;color:#fff;font-size:21px;font-weight:800;
+  text-align:center;font-family:inherit;outline:none;min-width:0
 }
 input:focus{border-color:var(--gold)}
 .btn{
   background:var(--blue);color:#fff;border:0;border-radius:12px;
-  padding:12px 16px;cursor:pointer;font-size:15px;font-weight:700;
-  font-family:inherit;transition:transform .15s,opacity .2s
+  padding:12px 16px;cursor:pointer;font-size:14.5px;font-weight:700;
+  font-family:inherit;transition:transform .12s
 }
-.btn:active{transform:scale(.97)}
+.btn:active{transform:scale(.96)}
 .btn.gold{background:var(--gold);color:#111}
+.btn.green{background:var(--green);color:#fff}
 .btn.ghost{background:#1b2750;border:1px solid var(--line);font-size:13px;padding:9px 12px}
-.quick-chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
-.qchip{
-  background:#1b2750;border:1px solid var(--line);color:var(--text);
-  border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer
-}
-.qchip:hover,.qchip.active{border-color:var(--gold);color:var(--gold)}
 
-/* Dropdown List */
-.list-wrap{margin-top:12px}
+/* Collapsible 1-100 Grid List */
+.list-wrap{margin-top:10px;text-align:center}
 .dropdown-list{
   max-height:220px;overflow-y:auto;background:#0e1530;
   border:1px solid var(--gold);border-radius:12px;padding:8px;
@@ -75,38 +97,42 @@ input:focus{border-color:var(--gold)}
 }
 .citem{
   background:#131b33;border:1px solid #2a3a70;border-radius:8px;
-  padding:8px 4px;text-align:center;font-weight:700;font-size:14px;cursor:pointer
+  padding:8px 2px;text-align:center;font-weight:700;font-size:14px;cursor:pointer
 }
-.citem:hover,.citem.active{background:var(--gold);color:#111;border-color:var(--gold)}
+.citem.active{background:var(--gold);color:#111;border-color:var(--gold)}
 
-/* Bingo Card Grid */
+/* Active Cartela Card */
 .card-hdr{
   display:flex;justify-content:space-between;align-items:center;
-  margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid var(--line)
+  margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--line)
 }
 .card-badge{
   background:var(--gold);color:#111;font-weight:800;
-  padding:4px 12px;border-radius:999px;font-size:15px
+  padding:5px 13px;border-radius:999px;font-size:15px
+}
+.marked-pill{
+  font-size:12px;color:var(--muted);background:#0e1530;
+  border:1px solid var(--line);padding:4px 10px;border-radius:999px
 }
 .bgrid{
   display:grid;grid-template-columns:repeat(5,1fr);gap:7px;
-  max-width:390px;margin:10px auto
+  max-width:400px;margin:10px auto
 }
 .bhead{
   text-align:center;font-weight:800;font-size:22px;color:var(--gold);
-  padding:8px 0;background:#1b2750;border-radius:10px;
+  padding:7px 0;background:#1b2750;border-radius:10px;
   border-bottom:3px solid var(--gold)
 }
 .bcell{
   aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;
-  border-radius:12px;background:#1b2750;border:2px solid #28386e;
-  font-weight:800;font-size:clamp(17px,5vw,23px);
-  cursor:pointer;user-select:none;transition:all .15s
+  border-radius:13px;background:#1b2750;border:2px solid #28386e;
+  font-weight:800;font-size:clamp(18px,5.2vw,24px);
+  cursor:pointer;user-select:none;transition:transform .1s,background .15s
 }
-.bcell:active{transform:scale(.94)}
+.bcell:active{transform:scale(.92)}
 .bcell.hit{
   background:var(--gold);color:#111;border-color:#fff;
-  box-shadow:0 0 14px rgba(212,160,23,.45)
+  box-shadow:0 0 14px rgba(212,160,23,.5)
 }
 .bcell.free{
   background:var(--green);color:#fff;border-color:#2ecc71;
@@ -118,7 +144,8 @@ input:focus{border-color:var(--gold)}
 .toast{
   position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
   background:var(--gold);color:#111;padding:10px 18px;border-radius:10px;
-  font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99
+  font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:99;
+  max-width:92vw;text-align:center
 }
 .toast.show{opacity:1}
 </style>
@@ -126,25 +153,34 @@ input:focus{border-color:var(--gold)}
 <body>
 <div class="stripe"></div>
 <header>
-  <div class="logo" id="appTitle">እኔው ቢንጎ ካርቴላ</div>
-  <div>
+  <div class="logo"><span class="logo-dot">B</span><span id="appTitle">እኔው ቢንጎ ካርቴላ</span></div>
+  <div class="hdr-r">
     <button class="lang-btn active" id="btnAm" onclick="setLang('am')">አማርኛ</button>
     <button class="lang-btn" id="btnEn" onclick="setLang('en')">English</button>
   </div>
 </header>
 
 <main>
-  <!-- Card Number Entry & List Box -->
+  <!-- Install as App Banner (shows automatically when installable or gives quick guide) -->
+  <div class="install-banner" id="installBanner">
+    <div class="install-text">
+      <b id="instTitle">📲 እንደ አፕ (App) ስልክዎ ላይ ይጫኑት</b>
+      <span id="instSub">ያለ ብራውዘር እና ያለ ኢንተርኔት (Offline) በቀጥታ ከስልክዎ ስክሪን ይክፈቱ።</span>
+    </div>
+    <button class="btn gold" id="installBtn" style="padding:9px 13px;font-size:13px;flex-shrink:0" onclick="triggerInstall()">ጫን (Install)</button>
+  </div>
+
+  <!-- Card Number Entry & List -->
   <div class="card">
     <h2 id="entryTitle">የካርቴላ ቁጥር ያስገቡ (1 – 100)</h2>
-    <p class="muted" id="entryHint">የተሰጠዎትን የካርቴላ ቁጥር ያስገቡ ወይም ከዝርዝሩ ውስጥ ይምረጡ</p>
+    <p class="muted" id="entryHint">ቁጥሩን ያስገቡ ወይም ከዝርዝሩ ውስጥ ይምረጡ</p>
 
     <div class="input-row">
       <input type="number" id="cardInput" min="1" max="100" inputmode="numeric" placeholder="ለምሳሌ፡ 27" onkeydown="if(event.key==='Enter')openByInput()">
       <button class="btn gold" id="openBtn" onclick="openByInput()">ክፈት</button>
     </div>
 
-    <div class="list-wrap" style="text-align:center">
+    <div class="list-wrap">
       <button class="btn ghost" id="toggleListBtn" onclick="toggleList()">ሁሉንም ካርቴላዎች በዝርዝር እይ (001–100) ▼</button>
       <div id="listDrawer" style="display:none">
         <div class="dropdown-list" id="cardListGrid"></div>
@@ -152,17 +188,18 @@ input:focus{border-color:var(--gold)}
     </div>
   </div>
 
-  <!-- Active Cartela Display -->
-  <div class="card" id="cartelaBox">
+  <!-- Active Cartela Board -->
+  <div class="card">
     <div class="card-hdr">
-      <span id="yourCardLabel" style="font-weight:700;color:var(--muted)">የተመረጠ ካርቴላ</span>
       <span class="card-badge" id="cardBadge">ካርቴላ #001</span>
+      <span class="marked-pill" id="markedCount">ምልክት፡ 1/25</span>
     </div>
     <p class="muted" id="tapHint">የተጠሩ ቁጥሮችን በመንካት ምልክት ያድርጉ</p>
     <div class="bgrid" id="bingoGrid"></div>
     <div class="actions">
       <button class="btn ghost" id="clearBtn" onclick="clearMarks()">ምልክቶችን አጽዳ</button>
-      <button class="btn gold" id="shareBtn" onclick="shareCartela()">ይህን ካርቴላ አጋራ (Share)</button>
+      <button class="btn green" id="bingoAlertBtn" onclick="celebrateLocal()">🎉 BINGO!</button>
+      <button class="btn gold" id="shareBtn" onclick="shareCartela()">አፕ አጋራ (Share)</button>
     </div>
   </div>
 </main>
@@ -170,202 +207,253 @@ input:focus{border-color:var(--gold)}
 <div class="toast" id="toast"></div>
 
 <script>
-// Deterministic PRNG so Card #001 to #100 ALWAYS generate the exact same numbers on every player's phone!
-function mulberry32(seed){
-  return function(){
-    let t = seed += 0x6D2B79F5;
-    t = Math.imul(t ^ t >>> 15, t | 1);
-    t ^= t + Math.imul(t ^ t >>> 7, t | 61);
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
+// Register Service Worker so the app works offline and installs as a real Android/iOS App
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
 }
 
-const BRANGES = [[1,15],[16,30],[31,45],[46,60],[61,75]];
-const BLETTERS = ['B','I','N','G','O'];
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();
+  deferredPrompt=e;
+  const b=document.getElementById('installBanner');
+  if(b)b.style.display='flex';
+});
+
+window.addEventListener('appinstalled',()=>{
+  deferredPrompt=null;
+  const b=document.getElementById('installBanner');
+  if(b)b.style.display='none';
+  toast(lang==='am'?'✅ አፑ በተሳካ ሁኔታ ስልክዎ ላይ ተጭኗል!':'✅ App installed on your phone!');
+});
+
+// Hide install banner if already running inside the installed standalone app
+if(window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone){
+  const b=document.getElementById('installBanner');
+  if(b)b.style.display='none';
+}
+
+function triggerInstall(){
+  if(deferredPrompt){
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(()=>{deferredPrompt=null;});
+  }else{
+    toast(lang==='am'
+      ?'በChrome ከላይ በቀኝ ⋮ (ሦስት ነጥቦች) ተጭነው "Add to Home screen / Install app" ይበሉ'
+      :'Tap Chrome menu ⋮ at top-right -> "Install app" or "Add to Home screen"');
+  }
+}
+
+// Deterministic 100 Cartelas (100% synced with Host App)
+function mulberry32(seed){
+  return function(){
+    let t=seed+=0x6D2B79F5;
+    t=Math.imul(t^t>>>15,t|1);
+    t^=t+Math.imul(t^t>>>7,t|61);
+    return((t^t>>>14)>>>0)/4294967296;
+  };
+}
+const BRANGES=[[1,15],[16,30],[31,45],[46,60],[61,75]];
+const BLETTERS=['B','I','N','G','O'];
 
 function buildAll100Cards(){
-  const rng = mulberry32(20260911); // Fixed room seed so all devices share identical 100 cartelas
-  const seen = new Set();
-  const cards = [];
-  while(cards.length < 100){
-    const cols = BRANGES.map(([lo,hi])=>{
-      const pool = [];
-      for(let n=lo;n<=hi;n++) pool.push(n);
-      for(let i=pool.length-1;i>0;i--){
-        const j = Math.floor(rng()*(i+1));
-        [pool[i],pool[j]] = [pool[j],pool[i]];
-      }
+  const rng=mulberry32(20260911);
+  const seen=new Set(),cards=[];
+  while(cards.length<100){
+    const cols=BRANGES.map(([lo,hi])=>{
+      const pool=[];for(let n=lo;n<=hi;n++)pool.push(n);
+      for(let i=pool.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
       return pool.slice(0,5).sort((a,b)=>a-b);
     });
-    const nums = new Array(25);
-    for(let r=0;r<5;r++) for(let c=0;c<5;c++) nums[r*5+c] = cols[c][r];
-    nums[12] = 'FREE';
-    const key = nums.join(',');
-    if(seen.has(key)) continue;
+    const nums=new Array(25);
+    for(let r=0;r<5;r++)for(let c=0;c<5;c++)nums[r*5+c]=cols[c][r];
+    nums[12]='FREE';
+    const key=nums.join(',');
+    if(seen.has(key))continue;
     seen.add(key);
-    cards.push({id:String(cards.length+1).padStart(3,'0'), num:cards.length+1, nums});
+    cards.push({id:String(cards.length+1).padStart(3,'0'),num:cards.length+1,nums});
   }
   return cards;
 }
 
-const CARDS = buildAll100Cards();
-let lang = 'am';
-let currentNum = 1;
-let marks = new Set([12]);
-let listOpen = false;
+const CARDS=buildAll100Cards();
+let lang='am';
+let currentNum=1;
+let marks=new Set([12]);
+let listOpen=false;
 
-const STR = {
+// Restore last opened cartela & marks on phone
+try{
+  const saved=JSON.parse(localStorage.getItem('enew_cartela_app')||'null');
+  if(saved){
+    if(saved.currentNum>=1&&saved.currentNum<=100)currentNum=saved.currentNum;
+    if(Array.isArray(saved.marks))marks=new Set([12,...saved.marks]);
+  }
+}catch(e){}
+
+function saveLocal(){
+  try{localStorage.setItem('enew_cartela_app',JSON.stringify({currentNum,marks:Array.from(marks)}));}catch(e){}
+}
+
+const STR={
   am:{
     title:'እኔው ቢንጎ ካርቴላ',
+    instTitle:'📲 እንደ አፕ (App) ስልክዎ ላይ ይጫኑት',
+    instSub:'ያለ ብራውዘር እና ያለ ኢንተርኔት (Offline) በቀጥታ ከስልክዎ ስክሪን ይክፈቱ።',
+    installBtn:'ጫን (Install)',
     entryTitle:'የካርቴላ ቁጥር ያስገቡ (1 – 100)',
-    entryHint:'የተሰጠዎትን የካርቴላ ቁጥር ያስገቡ ወይም ከዝርዝሩ ውስጥ ይምረጡ',
+    entryHint:'ቁጥሩን ያስገቡ ወይም ከዝርዝሩ ውስጥ ይምረጡ',
     ph:'ለምሳሌ፡ 27',
     open:'ክፈት',
     showList:'ሁሉንም ካርቴላዎች በዝርዝር እይ (001–100) ▼',
     hideList:'ዝርዝሩን ዝጋ ▲',
-    selected:'የተመረጠ ካርቴላ',
     badge:'ካርቴላ #{0}',
+    marked:'ምልክት፡ {0}/25',
     tapHint:'የተጠሩ ቁጥሮችን በመንካት ምልክት ያድርጉ',
     clear:'ምልክቶችን አጽዳ',
-    share:'ይህን ካርቴላ አጋራ (Share)',
+    share:'አፕ አጋራ (Share)',
     invalid:'እባክዎ ከ1 እስከ 100 ያለ ቁጥር ያስገቡ',
     cleared:'ምልክቶቹ ጸድተዋል',
-    copied:'የካርቴላ ሊንክ ተቀድቷል! ለጓደኞችዎ ይላኩ',
-    shareTitle:'የእኔው ቢንጎ ካርቴላ #{0}',
-    shareText:'የእኔን ቢንጎ ካርቴላ #{0} እዚህ ይክፈቱ፦ '
+    copied:'የአፑ ሊንክ ተቀድቷል! ለጓደኞችዎ ይላኩ',
+    bingoShout:'🎉 BINGO! ካርቴላ #{0} አሸንፏል! ለአስተናጋጁ #{0} ይንገሩ!'
   },
   en:{
     title:'ENEW BINGO CARTELA',
+    instTitle:'📲 Install as Phone App',
+    instSub:'Open directly from your home screen and play offline anytime.',
+    installBtn:'Install App',
     entryTitle:'Enter Cartela Number (1 – 100)',
-    entryHint:'Type your assigned cartela number or pick from the list',
+    entryHint:'Type your cartela number or pick from the list',
     ph:'e.g. 27',
     open:'Open',
     showList:'View all cartelas in list (001–100) ▼',
     hideList:'Close list ▲',
-    selected:'Selected Cartela',
     badge:'Cartela #{0}',
+    marked:'Marked: {0}/25',
     tapHint:'Tap called numbers on your card to mark them',
     clear:'Clear Marks',
-    share:'Share Cartela Link',
+    share:'Share App',
     invalid:'Please enter a valid number from 1 to 100',
     cleared:'Marks cleared',
-    copied:'Cartela link copied! Share it with players',
-    shareTitle:'Enew Bingo Cartela #{0}',
-    shareText:'Open Bingo Cartela #{0} here: '
+    copied:'App link copied! Share it with players',
+    bingoShout:'🎉 BINGO! Call out Cartela #{0} to the host!'
   }
 };
 
-function t(k, arg){
-  let s = STR[lang][k] || k;
-  if(arg !== undefined) s = s.replace('{0}', arg);
+function t(k,arg){
+  let s=STR[lang][k]||k;
+  if(arg!==undefined)s=s.replace(/\{0\}/g,arg);
   return s;
 }
 
 function toast(msg){
-  const el = document.getElementById('toast');
-  el.textContent = msg;
-  el.classList.add('show');
-  clearTimeout(el._t);
-  el._t = setTimeout(()=>el.classList.remove('show'), 2200);
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),2600);
 }
 
 function setLang(l){
-  lang = l;
-  document.getElementById('btnAm').classList.toggle('active', l==='am');
-  document.getElementById('btnEn').classList.toggle('active', l==='en');
-  document.getElementById('appTitle').textContent = t('title');
-  document.getElementById('entryTitle').textContent = t('entryTitle');
-  document.getElementById('entryHint').textContent = t('entryHint');
-  document.getElementById('cardInput').placeholder = t('ph');
-  document.getElementById('openBtn').textContent = t('open');
-  document.getElementById('toggleListBtn').textContent = listOpen ? t('hideList') : t('showList');
-  document.getElementById('yourCardLabel').textContent = t('selected');
-  document.getElementById('tapHint').textContent = t('tapHint');
-  document.getElementById('clearBtn').textContent = t('clear');
-  document.getElementById('shareBtn').textContent = t('share');
+  lang=l;
+  document.getElementById('btnAm').classList.toggle('active',l==='am');
+  document.getElementById('btnEn').classList.toggle('active',l==='en');
+  document.getElementById('appTitle').textContent=t('title');
+  document.getElementById('instTitle').textContent=t('instTitle');
+  document.getElementById('instSub').textContent=t('instSub');
+  document.getElementById('installBtn').textContent=t('installBtn');
+  document.getElementById('entryTitle').textContent=t('entryTitle');
+  document.getElementById('entryHint').textContent=t('entryHint');
+  document.getElementById('cardInput').placeholder=t('ph');
+  document.getElementById('openBtn').textContent=t('open');
+  document.getElementById('toggleListBtn').textContent=listOpen?t('hideList'):t('showList');
+  document.getElementById('tapHint').textContent=t('tapHint');
+  document.getElementById('clearBtn').textContent=t('clear');
+  document.getElementById('shareBtn').textContent=t('share');
   renderCard();
 }
 
 function toggleList(){
-  listOpen = !listOpen;
-  document.getElementById('listDrawer').style.display = listOpen ? 'block' : 'none';
-  document.getElementById('toggleListBtn').textContent = listOpen ? t('hideList') : t('showList');
-  if(listOpen) renderList();
+  listOpen=!listOpen;
+  document.getElementById('listDrawer').style.display=listOpen?'block':'none';
+  document.getElementById('toggleListBtn').textContent=listOpen?t('hideList'):t('showList');
+  if(listOpen)renderList();
 }
 
 function renderList(){
-  const grid = document.getElementById('cardListGrid');
-  grid.innerHTML = CARDS.map(c =>
-    `<div class="citem ${c.num===currentNum?'active':''}" onclick="selectCartela(${c.num}, true)">${c.id}</div>`
+  document.getElementById('cardListGrid').innerHTML=CARDS.map(c=>
+    `<div class="citem ${c.num===currentNum?'active':''}" onclick="selectCartela(${c.num},true)">${c.id}</div>`
   ).join('');
 }
 
-function selectCartela(num, closeDrawer){
-  if(num < 1 || num > 100 || isNaN(num)){
-    toast(t('invalid'));
-    return;
-  }
-  currentNum = num;
-  marks = new Set([12]);
-  document.getElementById('cardInput').value = num;
-  if(closeDrawer && listOpen){
-    listOpen = false;
-    document.getElementById('listDrawer').style.display = 'none';
-    document.getElementById('toggleListBtn').textContent = t('showList');
+function selectCartela(num,closeDrawer){
+  if(num<1||num>100||isNaN(num)){toast(t('invalid'));return;}
+  currentNum=num;
+  marks=new Set([12]);
+  saveLocal();
+  document.getElementById('cardInput').value=num;
+  if(closeDrawer&&listOpen){
+    listOpen=false;
+    document.getElementById('listDrawer').style.display='none';
+    document.getElementById('toggleListBtn').textContent=t('showList');
   }
   try{
-    const url = new URL(window.location.href);
-    url.searchParams.set('c', num);
-    window.history.replaceState({}, '', url);
+    const url=new URL(window.location.href);
+    url.searchParams.set('c',num);
+    window.history.replaceState({},'',url);
   }catch(e){}
   renderCard();
 }
 
 function openByInput(){
-  const val = parseInt(document.getElementById('cardInput').value, 10);
-  selectCartela(val, true);
+  selectCartela(parseInt(document.getElementById('cardInput').value,10),true);
 }
 
 function toggleCell(idx){
-  if(idx === 12) return;
-  if(marks.has(idx)) marks.delete(idx);
+  if(idx===12)return;
+  if(marks.has(idx))marks.delete(idx);
   else marks.add(idx);
+  try{if(navigator.vibrate)navigator.vibrate(25);}catch(e){}
+  saveLocal();
   renderCard();
 }
 
 function clearMarks(){
-  marks = new Set([12]);
+  marks=new Set([12]);
+  saveLocal();
   toast(t('cleared'));
   renderCard();
 }
 
+function celebrateLocal(){
+  const card=CARDS[currentNum-1];
+  try{if(navigator.vibrate)navigator.vibrate([100,50,150]);}catch(e){}
+  toast(t('bingoShout',card.id));
+}
+
 function renderCard(){
-  const card = CARDS[currentNum - 1];
-  document.getElementById('cardBadge').textContent = t('badge', card.id);
-  const headers = BLETTERS.map(l => `<div class="bhead">${l}</div>`).join('');
-  const cells = card.nums.map((val, i) => {
-    const isFree = val === 'FREE';
-    const isHit = isFree || marks.has(i);
+  const card=CARDS[currentNum-1];
+  document.getElementById('cardBadge').textContent=t('badge',card.id);
+  document.getElementById('markedCount').textContent=t('marked',marks.size);
+  const headers=BLETTERS.map(l=>`<div class="bhead">${l}</div>`).join('');
+  const cells=card.nums.map((val,i)=>{
+    const isFree=val==='FREE';
+    const isHit=isFree||marks.has(i);
     return `<div class="bcell ${isFree?'free':''} ${isHit?'hit':''}" onclick="toggleCell(${i})">${isFree?'FREE':val}</div>`;
   }).join('');
-  document.getElementById('bingoGrid').innerHTML = headers + cells;
+  document.getElementById('bingoGrid').innerHTML=headers+cells;
 }
 
 function shareCartela(){
-  const card = CARDS[currentNum - 1];
-  let shareUrl = window.location.href;
+  const card=CARDS[currentNum-1];
+  let shareUrl=window.location.href;
   try{
-    const u = new URL(window.location.href);
-    u.searchParams.set('c', currentNum);
-    shareUrl = u.toString();
+    const u=new URL(window.location.href);
+    u.searchParams.set('c',currentNum);
+    shareUrl=u.toString();
   }catch(e){}
-
   if(navigator.share){
-    navigator.share({
-      title: t('shareTitle', card.id),
-      text: t('shareText', card.id),
-      url: shareUrl
-    }).catch(()=>{});
+    navigator.share({title:'እኔው ቢንጎ ካርቴላ #'+card.id,url:shareUrl}).catch(()=>{});
   }else if(navigator.clipboard){
     navigator.clipboard.writeText(shareUrl).then(()=>toast(t('copied'))).catch(()=>toast(shareUrl));
   }else{
@@ -373,14 +461,13 @@ function shareCartela(){
   }
 }
 
-// Check if opened with ?c=27 link
 (function init(){
   try{
-    const params = new URLSearchParams(window.location.search);
-    const c = parseInt(params.get('c'), 10);
-    if(c >= 1 && c <= 100) currentNum = c;
+    const params=new URLSearchParams(window.location.search);
+    const c=parseInt(params.get('c'),10);
+    if(c>=1&&c<=100){currentNum=c;marks=new Set([12]);saveLocal();}
   }catch(e){}
-  document.getElementById('cardInput').value = currentNum;
+  document.getElementById('cardInput').value=currentNum;
   renderCard();
 })();
 </script>
